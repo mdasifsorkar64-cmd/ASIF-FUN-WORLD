@@ -137,7 +137,21 @@ class ChessGameView(context: Context) : View(context) {
         return false
     }
     private fun finishMove(from: Int, to: Int) {
-        val piece=board[from]; val captured=board[to]!=0; board[to]=piece; board[from]=0
+        val piece=board[from]
+        val captured=board[to]!=0 || (kotlin.math.abs(piece)==1 && to==enPassantTarget && from%8!=to%8)
+        if (kotlin.math.abs(piece)==1 && to==enPassantTarget && board[to]==0 && from%8!=to%8) board[if(piece>0) to+8 else to-8]=0
+        if (kotlin.math.abs(piece)==1 && kotlin.math.abs(to-from)==16) enPassantTarget=(from+to)/2 else enPassantTarget=-1
+        if (piece==6) whiteKingMoved=true
+        if (piece==-6) blackKingMoved=true
+        if (from==56 && piece==4) whiteLeftRookMoved=true
+        if (from==63 && piece==4) whiteRightRookMoved=true
+        if (from==0 && piece==-4) blackLeftRookMoved=true
+        if (from==7 && piece==-4) blackRightRookMoved=true
+        board[to]=piece; board[from]=0
+        if (kotlin.math.abs(piece)==6 && kotlin.math.abs(to-from)==2) {
+            val base=(from/8)*8
+            if(to%8==6){board[base+5]=board[base+7];board[base+7]=0}else{board[base+3]=board[base];board[base]=0}
+        }
         if(soundOn) tone.startTone(if(captured) ToneGenerator.TONE_PROP_NACK else ToneGenerator.TONE_PROP_ACK, 100)
         val row=to/8
         if(kotlin.math.abs(piece)==1 && (row==0 || row==7)) board[to]=if(piece>0)5 else -5
