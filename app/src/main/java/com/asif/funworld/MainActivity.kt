@@ -40,12 +40,12 @@ class MainActivity:Activity(){
  private fun panel(p:LinearLayout,t:String,s:String,e:String,go:()->Unit){
   val box=LinearLayout(this).apply{orientation=1;setPadding(dp(16),dp(12),dp(16),dp(12));background=GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,intArrayOf(0xFF182744.toInt(),0xFF15152E.toInt())).apply{cornerRadius=dp(17).toFloat();setStroke(dp(1),0x5535DFFF)};isClickable=true;isFocusable=true;elevation=dp(3).toFloat();setOnClickListener{go()}}
   val row=LinearLayout(this).apply{gravity=Gravity.CENTER_VERTICAL}
-  row.addView(TextView(this).apply{text=e;textSize=27f;setPadding(0,0,dp(12),0)})
+  row.addView(TextView(this).apply{text=e;textSize=36f;setPadding(0,0,dp(14),0)})
   val col=LinearLayout(this).apply{orientation=1}
-  col.addView(TextView(this).apply{text=t;textSize=16f;setTextColor(WHITE);typeface=Typeface.DEFAULT_BOLD})
+  col.addView(TextView(this).apply{text=t;textSize=17f;setTextColor(WHITE);typeface=Typeface.DEFAULT_BOLD})
   col.addView(TextView(this).apply{text=s;textSize=11f;setTextColor(MUTED)})
   row.addView(col,LinearLayout.LayoutParams(0,-2,1f));row.addView(TextView(this).apply{text="›";textSize=30f;setTextColor(CYAN)})
-  box.addView(row);p.addView(box,LinearLayout.LayoutParams(-1,dp(74)).apply{bottomMargin=dp(10)})
+  box.addView(row);p.addView(box,LinearLayout.LayoutParams(-1,dp(88)).apply{bottomMargin=dp(12)});box.setOnTouchListener{v,e->if(e.action==MotionEvent.ACTION_DOWN)v.animate().scaleX(0.97f).scaleY(0.97f).setDuration(80).start() else if(e.action==MotionEvent.ACTION_UP||e.action==MotionEvent.ACTION_CANCEL)v.animate().scaleX(1f).scaleY(1f).setDuration(110).start();false}
  }
  private fun action(p:LinearLayout,t:String,go:()->Unit){
   p.addView(TextView(this).apply{text=t;textSize=15f;gravity=Gravity.CENTER;setTextColor(WHITE);typeface=Typeface.DEFAULT_BOLD;background=GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,intArrayOf(0xFF245078.toInt(),0xFF593A91.toInt())).apply{cornerRadius=dp(15).toFloat()};isClickable=true;isFocusable=true;setOnClickListener{go()};setPadding(dp(12),dp(14),dp(12),dp(14))},LinearLayout.LayoutParams(-1,-2).apply{topMargin=dp(7);bottomMargin=dp(7)})
@@ -55,7 +55,7 @@ class MainActivity:Activity(){
  private fun home(){
   pages.clear();currentFrame=null;val p=page("ASIF FUN WORLD","✦ YOUR OFFLINE ENTERTAINMENT UNIVERSE")
   p.addView(TextView(this).apply{text="তোমার নিজের ছোট্ট\nবিনোদনের জগতে স্বাগতম ✨";textSize=23f;setTextColor(WHITE);typeface=Typeface.DEFAULT_BOLD;setPadding(0,dp(8),0,dp(8))})
-  label(p,"BEST SCORE  $best",14,PURPLE,true);gap(p,12)
+  val brand=TextView(this).apply{text="MD ASIF SORKAR";textSize=19f;gravity=Gravity.CENTER;setTextColor(CYAN);typeface=Typeface.DEFAULT_BOLD;setPadding(0,dp(12),0,dp(12));animate().alpha(0.55f).setDuration(850).withEndAction{animate().alpha(1f).setDuration(850).start()}.start()};p.addView(brand,LinearLayout.LayoutParams(-1,-2))\n  label(p,"BEST SCORE  $best",14,PURPLE,true);gap(p,12)
   panel(p,"MAGIC TOUCH","আঙুলের ছোঁয়ায় আলোর জাদু","✨"){magic()}
   panel(p,"MYSTERY BOX","প্রতিবার নতুন চমক","🎁"){mystery()}
   panel(p,"MINI UNIVERSE","নিজের গ্রহ ও মহাকাশ সাজাও","🪐"){universe()}
@@ -76,11 +76,66 @@ class MainActivity:Activity(){
   ns.forEachIndexed{i,n->action(p,"♪  $n SOUND"){tone.startTone(android.media.ToneGenerator.TONE_DTMF_0+ts[i],220)}};back(p)
  }
  private fun visual(){val p=page("🌌 VISUAL SIMULATOR","আঙুল দিয়ে স্ক্রিনে আঁকো");val v=GlowCanvas(this);p.addView(v,LinearLayout.LayoutParams(-1,0,1f));action(p,"CLEAR CANVAS"){v.clear()};back(p)}
- private fun arcade(){val p=page("🎮 MINI ARCADE","একটি গেম বেছে নাও")
-  panel(p,"TAP RUSH","১০ সেকেন্ডে যত বেশি ট্যাপ পারো","⚡"){tapRush()}
-  panel(p,"REACTION TEST","সবুজ হলেই দ্রুত টাচ করো","🟢"){reaction()}
-  panel(p,"GUESS THE NUMBER","১ থেকে ২০ এর মধ্যে সংখ্যা ধরো","🔢"){guess()}
-  panel(p,"MEMORY COLORS","রঙের ক্রম মনে রাখো","🧠"){memory()};back(p)
+ private fun arcade(){
+  val p=page("🎮 MINI ARCADE","২৮টি গেম • নিচে স্ক্রল করে বেছে নাও")
+  val games=listOf(
+   arrayOf("Honda Bike Racing","🏍️","ইঞ্জিন, ব্রেক, হর্ন ও রেসিং"),
+   arrayOf("Private Car Racing","🚗","স্টিয়ারিং, এক্সিলারেটর ও ব্রেক"),
+   arrayOf("Offroad Jeep","🚙","অফরোড ড্রাইভিং"),
+   arrayOf("Bus Simulator","🚌","বাস চালানো ও হর্ন"),
+   arrayOf("Car Parking Master","🅿️","পার্কিং চ্যালেঞ্জ"),
+   arrayOf("Bike Stunt","🤸","বাইক স্টান্ট"),
+   arrayOf("Monster Truck","🚚","মনস্টার ট্রাক চ্যালেঞ্জ"),
+   arrayOf("Drift Racing","🏎️","ড্রিফট ও টাইম ট্রায়াল"),
+   arrayOf("Jungle Run","🌴","দৌড় ও বাধা এড়ানো"),
+   arrayOf("Space Shooter","🚀","স্পেস শুটিং"),
+   arrayOf("Zombie Survival","🧟","সারভাইভাল চ্যালেঞ্জ"),
+   arrayOf("Helicopter Pilot","🚁","হেলিকপ্টার কন্ট্রোল"),
+   arrayOf("Airplane Pilot","✈️","বিমান চালানো"),
+   arrayOf("Train Runner","🚆","ট্রেন রানার"),
+   arrayOf("Jump Master","🦘","জাম্প চ্যালেঞ্জ"),
+   arrayOf("Football Challenge","⚽","ফুটবল শট"),
+   arrayOf("Air Hockey","🏒","এয়ার হকি"),
+   arrayOf("Archery","🏹","লক্ষ্যভেদ"),
+   arrayOf("Basketball","🏀","বাস্কেট শট"),
+   arrayOf("Bowling","🎳","বোলিং"),
+   arrayOf("8 Ball Pool","🎱","পুল শট"),
+   arrayOf("Fishing Master","🎣","মাছ ধরা"),
+   arrayOf("Chess Master","♟️","দাবা"),
+   arrayOf("Sudoku","🔢","সংখ্যার ধাঁধা"),
+   arrayOf("Color Match","🎨","রঙ মেলানো"),
+   arrayOf("Pinball","🕹️","পিনবল"),
+   arrayOf("Tower Defense","🏰","টাওয়ার ডিফেন্স"),
+   arrayOf("Tank Battle","🛡️","ট্যাংক ব্যাটল")
+  )
+  games.forEachIndexed{index,g->panel(p,g[0],g[2],g[1]){gameInfo(g[0],g[1],g[2],index)}}
+  back(p)
+ }
+ private fun gameInfo(name:String,emoji:String,description:String,index:Int){
+  val p=page(emoji+" "+name.uppercase(),"GAME CONTROL CENTER")
+  label(p,description,16,WHITE,true)
+  val status=TextView(this).apply{text="READY TO PLAY";textSize=20f;gravity=Gravity.CENTER;setTextColor(CYAN);background=rounded(0xFF172744.toInt());setPadding(dp(12),dp(24),dp(12),dp(24))}
+  p.addView(status,LinearLayout.LayoutParams(-1,dp(110)))
+  var soundOn=true
+  val tone=android.media.ToneGenerator(android.media.AudioManager.STREAM_MUSIC,75)
+  val sound=TextView(this).apply{text="🔊 SOUND: ON";textSize=15f;gravity=Gravity.CENTER;setTextColor(WHITE);background=rounded(0xFF26334F.toInt());setPadding(0,dp(14),0,dp(14))}
+  p.addView(sound,LinearLayout.LayoutParams(-1,-2).apply{topMargin=dp(10)})
+  sound.setOnClickListener{soundOn=!soundOn;sound.text=if(soundOn)"🔊 SOUND: ON" else "🔇 SOUND: OFF"}
+  val music=TextView(this).apply{text="♫ MUSIC: OFF";textSize=15f;gravity=Gravity.CENTER;setTextColor(WHITE);background=rounded(0xFF26334F.toInt());setPadding(0,dp(14),0,dp(14))}
+  p.addView(music,LinearLayout.LayoutParams(-1,-2).apply{topMargin=dp(8)})
+  music.setOnClickListener{val on=music.text.toString().contains("OFF");music.text=if(on)"♫ MUSIC: ON" else "♫ MUSIC: OFF";if(soundOn)tone.startTone(android.media.ToneGenerator.TONE_PROP_BEEP,120)}
+  val volume=SeekBar(this).apply{max=100;progress=75}
+  label(p,"SOUND VOLUME",12,MUTED,true);p.addView(volume)
+  label(p,"GAME SETTINGS",13,PURPLE,true)
+  val difficulty=Spinner(this).apply{adapter=ArrayAdapter(this@MainActivity,android.R.layout.simple_spinner_dropdown_item,listOf("EASY","NORMAL","HARD"))}
+  p.addView(difficulty)
+  action(p,"▶  START / PLAY"){status.text="GAME STARTED • "+name;if(soundOn)tone.startTone(if(index<8)android.media.ToneGenerator.TONE_PROP_ACK else android.media.ToneGenerator.TONE_PROP_BEEP,160)}
+  action(p,"Ⅱ  PAUSE"){status.text="PAUSED"}
+  action(p,"↻  RESTART"){status.text="READY TO PLAY"}
+  if(index==0)action(p,"🏍️  OPEN TAP RUSH DEMO"){tapRush()}
+  if(index==15)action(p,"⚽  FOOTBALL MINI CHALLENGE"){guess()}
+  label(p,"নোট: এই পর্যায়ে গেম কন্ট্রোল/সেটিংসের কাঠামো তৈরি হচ্ছে। প্রতিটি গেমের পূর্ণ নিজস্ব খেলার মেকানিক্স ও আসল রেকর্ডেড সাউন্ড আলাদা করে যোগ করতে হবে।",11,MUTED)
+  back(p)
  }
  private fun tapRush(){
   val p=page("⚡ TAP RUSH","১০ সেকেন্ডে সর্বোচ্চ স্কোর করো");var score=0;var time=10;var active=false
