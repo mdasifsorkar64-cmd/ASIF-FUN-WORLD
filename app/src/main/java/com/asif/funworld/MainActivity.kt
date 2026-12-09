@@ -55,7 +55,8 @@ class MainActivity:Activity(){
  private fun home(){
   pages.clear();currentFrame=null;val p=page("ASIF FUN WORLD","✦ YOUR OFFLINE ENTERTAINMENT UNIVERSE")
   p.addView(TextView(this).apply{text="তোমার নিজের ছোট্ট\nবিনোদনের জগতে স্বাগতম ✨";textSize=23f;setTextColor(WHITE);typeface=Typeface.DEFAULT_BOLD;setPadding(0,dp(8),0,dp(8))})
-  val brand=TextView(this).apply{text="MD ASIF SORKAR";textSize=19f;gravity=Gravity.CENTER;setTextColor(CYAN);typeface=Typeface.DEFAULT_BOLD;setPadding(0,dp(12),0,dp(12));animate().alpha(0.55f).setDuration(850).withEndAction{animate().alpha(1f).setDuration(850).start()}.start()};p.addView(brand,LinearLayout.LayoutParams(-1,-2))\n  label(p,"BEST SCORE  $best",14,PURPLE,true);gap(p,12)
+  val brand=TextView(this).apply{text="MD ASIF SORKAR";textSize=19f;gravity=Gravity.CENTER;setTextColor(CYAN);typeface=Typeface.DEFAULT_BOLD;setPadding(0,dp(12),0,dp(12));animate().alpha(0.55f).setDuration(850).withEndAction{animate().alpha(1f).setDuration(850).start()}.start()};p.addView(brand,LinearLayout.LayoutParams(-1,-2))
+  label(p,"BEST SCORE  $best",14,PURPLE,true);gap(p,12)
   panel(p,"MAGIC TOUCH","আঙুলের ছোঁয়ায় আলোর জাদু","✨"){magic()}
   panel(p,"MYSTERY BOX","প্রতিবার নতুন চমক","🎁"){mystery()}
   panel(p,"MINI UNIVERSE","নিজের গ্রহ ও মহাকাশ সাজাও","🪐"){universe()}
@@ -108,7 +109,19 @@ class MainActivity:Activity(){
    arrayOf("Tower Defense","🏰","টাওয়ার ডিফেন্স"),
    arrayOf("Tank Battle","🛡️","ট্যাংক ব্যাটল")
   )
-  games.forEachIndexed{index,g->panel(p,g[0],g[2],g[1]){gameInfo(g[0],g[1],g[2],index)}}
+  games.forEachIndexed{index,g->panel(p,g[0],g[2],g[1]){if(index==0||index==1)raceGame(index==0) else gameInfo(g[0],g[1],g[2],index)}}
+  back(p)
+ }
+ private fun raceGame(isBike:Boolean){
+  val title=if(isBike)"🏍️ HONDA BIKE RACING" else "🚗 PRIVATE CAR RACING"
+  val p=page(title,"ARCADE RACE • STEER • ACCELERATE • BRAKE")
+  val race=RacingGameView(this,isBike)
+  p.addView(race,LinearLayout.LayoutParams(-1,0,1f).apply{topMargin=dp(8);bottomMargin=dp(8)})
+  action(p,"▶  START / RESUME"){race.startRace()}
+  action(p,"Ⅱ  PAUSE"){race.pauseRace()}
+  action(p,"↻  RESTART"){race.resetRace()}
+  action(p,"🔊  SOUND ON / OFF"){race.toggleSound()}
+  label(p,"কন্ট্রোল: স্ক্রিনের নিচের LEFT / RIGHT দিয়ে স্টিয়ারিং, BRAKE দিয়ে গতি কমাও, GAS দিয়ে গতি বাড়াও। বাধা এড়িয়ে স্কোর বাড়াও।",11,MUTED)
   back(p)
  }
  private fun gameInfo(name:String,emoji:String,description:String,index:Int){
@@ -186,4 +199,65 @@ class GlowCanvas(context:Context):View(context){
  fun clear(){points.clear();invalidate()}
  override fun onDraw(c:Canvas){c.drawColor(0xFF090F20.toInt());for(i in 1 until points.size){paint.color=if(i%2==0)CYAN else PURPLE;c.drawLine(points[i-1].first,points[i-1].second,points[i].first,points[i].second,paint)}}
  override fun onTouchEvent(e:MotionEvent):Boolean{if(e.action==MotionEvent.ACTION_DOWN||e.action==MotionEvent.ACTION_MOVE){points.add(e.x to e.y);if(points.size>700)points.removeAt(0);invalidate()};return true}
+}
+
+ 
+class RacingGameView(context:Context,private val bike:Boolean):View(context){
+ private val paint=Paint(Paint.ANTI_ALIAS_FLAG)
+ private val random=Random
+ private var playerX=0f
+ private var obstacles=mutableListOf<Pair<Float,Float>>()
+ private var score=0
+ private var speed=7f
+ private var running=false
+ private var paused=false
+ private var crashed=false
+ private var soundOn=true
+ private val tone=android.media.ToneGenerator(android.media.AudioManager.STREAM_MUSIC,70)
+ private var steer=0
+ private var throttle=0
+ private var last=System.currentTimeMillis()
+ private fun color(c:Int)=paint.apply{color=c;style=Paint.Style.FILL;clearShadowLayer()}
+ private fun rect(c:Canvas,l:Float,t:Float,r:Float,b:Float,col:Int,rad:Float=12f){color(col);c.drawRoundRect(l,t,r,b,rad,rad,paint)}
+ fun startRace(){if(crashed)resetRace();running=true;paused=false;last=System.currentTimeMillis();invalidate()}
+ fun pauseRace(){paused=true;running=false;invalidate()}
+ fun resetRace(){score=0;speed=7f;obstacles.clear();crashed=false;paused=false;running=false;playerX=0f;invalidate()}
+ fun toggleSound(){soundOn=!soundOn;if(soundOn)tone.startTone(android.media.ToneGenerator.TONE_PROP_BEEP,100);invalidate()}
+ override fun onDraw(c:Canvas){
+  super.onDraw(c);val w=width.toFloat();val h=height.toFloat();if(w<=0||h<=0)return
+  if(playerX==0f)playerX=w*.5f
+  c.drawColor(0xFF07101D.toInt())
+  rect(c,0f,0f,w*.12f,h,0xFF143B2B.toInt(),0f);rect(c,w*.88f,0f,w,h,0xFF143B2B.toInt(),0f)
+  rect(c,w*.12f,0f,w*.88f,h,0xFF252B36.toInt(),0f)
+  val roadL=w*.18f;val roadR=w*.82f
+  for(i in 0..7){val y=((i* h/7f)+(score*speed*0.7f)% (h/7f));rect(c,w*.495f,y,w*.505f,y+h*.045f,0xFFCAD2DF.toInt(),3f)}
+  rect(c,roadL,0f,roadL+dp(4),h,0xFFFFD166.toInt(),0f);rect(c,roadR-dp(4),0f,roadR,h,0xFFFFD166.toInt(),0f)
+  if(running&&!paused&&!crashed){
+   val now=System.currentTimeMillis();val dt=((now-last).coerceAtMost(50))/16f;last=now
+   playerX=(playerX+steer*dp(5)*dt).coerceIn(roadL+dp(35),roadR-dp(35))
+   speed=(speed+throttle*.12f).coerceIn(4f,13f)
+   val next=mutableListOf<Pair<Float,Float>>()
+   for(o in obstacles){val y=o.second+speed*dt*2.3f;if(y>h+dp(40)){score++;if(soundOn&&score%5==0)tone.startTone(android.media.ToneGenerator.TONE_PROP_BEEP,45)}else{next.add(o.first to y);if(kotlin.math.abs(o.first-playerX)<dp(if(bike)24 else 31)&&y>h*.70f&&y<h*.90f){crashed=true;running=false;if(soundOn)tone.startTone(android.media.ToneGenerator.TONE_PROP_NACK,350)}}}
+   obstacles=next
+   if(obstacles.size<4&&random.nextFloat()<.035f){val lanes=listOf(.31f,.5f,.69f);obstacles.add(w*lanes.random() to -dp(35).toFloat())}
+  }else{last=System.currentTimeMillis()}
+  obstacles.forEach{(x,y)->if(bike){rect(c,x-dp(13),y-dp(20),x+dp(13),y+dp(20),0xFFFF8C42.toInt(),dp(7).toFloat());rect(c,x-dp(5),y-dp(13),x+dp(5),y+dp(13),0xFF202A3A.toInt(),dp(4).toFloat())}else{rect(c,x-dp(20),y-dp(27),x+dp(20),y+dp(27),0xFFDC5265.toInt(),dp(7).toFloat());rect(c,x-dp(13),y-dp(18),x+dp(13),y-dp(4),0xFF8CD7E8.toInt(),dp(4).toFloat())}}
+  val py=h*.79f
+  if(bike){rect(c,playerX-dp(10),py-dp(30),playerX+dp(10),py+dp(30),0xFF35DFFF.toInt(),dp(9).toFloat());color(0xFF111827.toInt());c.drawCircle(playerX,py-dp(23),dp(8).toFloat(),paint);c.drawCircle(playerX,py+dp(23),dp(8).toFloat(),paint);rect(c,playerX-dp(4),py-dp(9),playerX+dp(4),py+dp(10),0xFF9B6BFF.toInt(),dp(4).toFloat())}
+  else{rect(c,playerX-dp(23),py-dp(34),playerX+dp(23),py+dp(34),0xFF35DFFF.toInt(),dp(9).toFloat());rect(c,playerX-dp(15),py-dp(23),playerX+dp(15),py-dp(5),0xFF142A40.toInt(),dp(5).toFloat());rect(c,playerX-dp(16),py+dp(15),playerX+dp(16),py+dp(25),0xFF9B6BFF.toInt(),dp(4).toFloat())}
+  color(WHITE);paint.textSize=dp(17).toFloat();paint.typeface=Typeface.DEFAULT_BOLD;c.drawText("SCORE $score",dp(14).toFloat(),dp(28).toFloat(),paint);c.drawText("SPEED "+speed.toInt(),dp(14).toFloat(),dp(51).toFloat(),paint)
+  val labels=listOf("◀ LEFT","RIGHT ▶","BRAKE","GAS")
+  val centers=listOf(w*.13f,w*.37f,w*.63f,w*.87f)
+  labels.forEachIndexed{i,t->rect(c,centers[i]-w*.105f,h-dp(62),centers[i]+w*.105f,h-dp(10),if(i==3)0xFF176C62.toInt() else 0xFF273B5C.toInt(),dp(12).toFloat());color(WHITE);paint.textSize=dp(11).toFloat();paint.textAlign=Paint.Align.CENTER;c.drawText(t,centers[i],h-dp(30),paint)}
+  paint.textAlign=Paint.Align.LEFT
+  if(!running||paused||crashed){color(0xCC050A16.toInt());c.drawRect(0f,0f,w,h*.62f,paint);color(CYAN);paint.textAlign=Paint.Align.CENTER;paint.textSize=dp(22).toFloat();paint.typeface=Typeface.DEFAULT_BOLD;c.drawText(if(crashed)"CRASH! SCORE $score" else if(paused)"PAUSED" else "READY TO RACE",w/2,h*.30f,paint);paint.textSize=dp(13).toFloat();c.drawText(if(crashed)"RESTART চাপো" else "START চাপো, তারপর কন্ট্রোল ব্যবহার করো",w/2,h*.30f+dp(27),paint);paint.textAlign=Paint.Align.LEFT}
+  if(running&&!paused&&!crashed)postInvalidateDelayed(33)
+ }
+ override fun onTouchEvent(e:MotionEvent):Boolean{
+  val w=width.toFloat();val h=height.toFloat()
+  when(e.action){
+   MotionEvent.ACTION_DOWN,MotionEvent.ACTION_MOVE->{if(e.y>h-dp(75)){val zone=(e.x/w*4).toInt().coerceIn(0,3);steer=if(zone==0)-1 else if(zone==1)1 else 0;throttle=if(zone==3)1 else if(zone==2)-1 else 0}else{steer=if(e.x<w/2)-1 else 1};invalidate();return true}
+   MotionEvent.ACTION_UP,MotionEvent.ACTION_CANCEL->{steer=0;throttle=0;return true}
+  };return true
+ }
 }
