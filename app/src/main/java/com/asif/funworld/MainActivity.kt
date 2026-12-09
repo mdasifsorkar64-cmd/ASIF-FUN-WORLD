@@ -125,7 +125,8 @@ class MainActivity:Activity(){
   back(p)
  }
  private fun miniGame(name:String,emoji:String,description:String,index:Int){
-  if(index==22){chessGame();return}\n  if(index==23){sudokuGame();return}
+  if(index==22){chessGame();return}
+   if(index==23){sudokuGame();return}
   val p=page(emoji+" "+name.uppercase(),"ARCADE CHALLENGE • OFFLINE")
   label(p,description,15,WHITE,true)
   val game=ArcadeMiniGameView(this,index,name)
