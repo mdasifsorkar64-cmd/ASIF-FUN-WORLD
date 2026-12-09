@@ -262,7 +262,10 @@ class ArcadeMiniGameView(context:Context,private val mode:Int,private val gameNa
  private var tick=0
  private var lastX=0f
  private var lastY=0f
+ private var startX=0f
+ private var startY=0f
  private var dragDistance=0f
+ private var gameOver=false
  private var lives=3
  private val rnd=Random
  private fun dp(v:Int)=(v*resources.displayMetrics.density).toInt()
@@ -297,9 +300,9 @@ class ArcadeMiniGameView(context:Context,private val mode:Int,private val gameNa
   26->"টাওয়ার ডিফেন্স: শত্রুর পথে টাচ করে টাওয়ার বসাও।"
   else->"ট্যাংক ব্যাটল: শত্রু ট্যাংকে টাচ করে গুলি করো।"
  }
- fun startGame(){running=true;invalidate()}
+ fun startGame(){if(gameOver)resetGame();running=true;invalidate()}
  fun pauseGame(){running=false;invalidate()}
- fun resetGame(){score=0;lives=3;tick=0;playerX=.5f;playerY=.72f;targetX=rnd.nextFloat()*.7f+.15f;targetY=.28f;running=false;invalidate()}
+ fun resetGame(){score=0;lives=3;tick=0;playerX=.5f;playerY=.72f;targetX=rnd.nextFloat()*.7f+.15f;targetY=.28f;gameOver=false;running=false;invalidate()}
  fun toggleSound(){sound=!sound;if(sound)tone.startTone(android.media.ToneGenerator.TONE_PROP_BEEP,100)}
  private fun nextTarget(){targetX=rnd.nextFloat()*.72f+.14f;targetY=rnd.nextFloat()*.42f+.20f;tick++}
  override fun onDraw(c:Canvas){
@@ -338,13 +341,13 @@ class ArcadeMiniGameView(context:Context,private val mode:Int,private val gameNa
   }
   col(WHITE);p.typeface=Typeface.DEFAULT_BOLD;p.textSize=dp(18).toFloat();c.drawText("SCORE  $score",dp(14).toFloat(),dp(30).toFloat(),p)
   p.textSize=dp(12).toFloat();c.drawText("LIVES  $lives",dp(14).toFloat(),dp(50).toFloat(),p)
-  if(!running){col(CYAN);p.textAlign=Paint.Align.CENTER;p.textSize=dp(21).toFloat();c.drawText(if(score==0)"READY • TAP START" else "PAUSED  •  SCORE $score",w/2,h*.10f,p);p.textAlign=Paint.Align.LEFT}
+  if(!running){col(CYAN);p.textAlign=Paint.Align.CENTER;p.textSize=dp(21).toFloat();c.drawText(if(gameOver)"GAME OVER • SCORE $score" else if(score==0)"READY • TAP START" else "PAUSED • SCORE $score",w/2,h*.10f,p);p.textAlign=Paint.Align.LEFT}
   if(running){tick++;if(tick%45==0){nextTarget();if(mode==11||mode==12||mode==13||mode==14){targetY=(targetY+.10f).coerceAtMost(.68f)}};postInvalidateDelayed(45)}
  }
  override fun onTouchEvent(e:MotionEvent):Boolean{
   val w=width.toFloat();val h=height.toFloat()
   when(e.action){
-   MotionEvent.ACTION_DOWN->{lastX=e.x;lastY=e.y;dragDistance=0f;return true}
+   MotionEvent.ACTION_DOWN->{startX=e.x;startY=e.y;lastX=e.x;lastY=e.y;dragDistance=0f;return true}
    MotionEvent.ACTION_MOVE->{dragDistance+=kotlin.math.abs(e.x-lastX)+kotlin.math.abs(e.y-lastY);lastX=e.x;lastY=e.y;if(mode==4||mode==16||mode==20){playerX=(e.x/w).coerceIn(.1f,.9f);playerY=(e.y/h).coerceIn(.2f,.85f)};invalidate();return true}
    MotionEvent.ACTION_UP->{
     if(!running)return true
@@ -355,14 +358,14 @@ class ArcadeMiniGameView(context:Context,private val mode:Int,private val gameNa
      4,16,20->{playerX=(e.x/w).coerceIn(.12f,.88f);hit}
      5,6,8,14,25->{if(e.y>h*.55f||dragDistance>dp(18))true else false}
      9,10,17,21,27->{hit}
-     15,18,19->{kotlin.math.abs(dy)>dp(35)&&e.y<lastY}
+     15,18,19->{kotlin.math.abs(dy)>dp(35)&&dy < -dp(35)}
      22,23->{tick++;true}
      24->{val chosen=((e.x/w*4).toInt()).coerceIn(0,3);chosen==(score+tick)%4}
      26->{hit}
      else->{hit||dragDistance>dp(30)}
     }
     if(success){score++;if(sound)tone.startTone(android.media.ToneGenerator.TONE_PROP_ACK,90);nextTarget()}else if(mode!=22&&mode!=23&&mode!=24){if(sound)tone.startTone(android.media.ToneGenerator.TONE_PROP_NACK,90)}
-    if(lives<=0){running=false}
+    if(lives<=0){running=false;gameOver=true}
     invalidate();return true
    }
   }
