@@ -369,7 +369,7 @@ class ArcadeMiniGameView(context:Context,private val mode:Int,private val gameNa
    MotionEvent.ACTION_MOVE->{dragDistance+=kotlin.math.abs(e.x-lastX)+kotlin.math.abs(e.y-lastY);lastX=e.x;lastY=e.y;if(mode==4||mode==16||mode==20){playerX=(e.x/w).coerceIn(.1f,.9f);playerY=(e.y/h).coerceIn(.2f,.85f)};invalidate();return true}
    MotionEvent.ACTION_UP->{
     if(!running)return true
-    val dx=e.x-lastX;val dy=e.y-lastY
+    val dx=e.x-startX;val dy=e.y-startY
     val hit=kotlin.math.abs(e.x-w*targetX)<w*.22f&&kotlin.math.abs(e.y-h*targetY)<h*.20f
     val success=when(mode){
      2,3,7,11,12,13->{playerX=(e.x/w).coerceIn(.12f,.88f);if(hit)true else {lives--;false}}
