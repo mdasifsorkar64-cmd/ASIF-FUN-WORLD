@@ -104,6 +104,7 @@ class SudokuGameView(context: Context) : View(context) {
             if (!fixed[selectedRow][selectedCol]) {
                 if (solution[selectedRow][selectedCol] == n) {
                     puzzle[selectedRow][selectedCol] = n
+                    if (soundOn) tone.startTone(ToneGenerator.TONE_PROP_ACK, 90)
                     complete = puzzle.indices.all { r -> puzzle[r].contentEquals(solution[r]) }
                 } else { mistakes++; if (soundOn) tone.startTone(ToneGenerator.TONE_PROP_NACK, 110) }
             }
@@ -125,4 +126,5 @@ class SudokuGameView(context: Context) : View(context) {
         for (r in 0..8) for (col in 0..8) puzzle[r][col] = if (fixed[r][col]) solution[r][col] else 0
         selectedRow = -1; selectedCol = -1; mistakes = 0; complete = false; invalidate()
     }
-    override fun onDetachedFromWindow() { tone.release(); super.onDetachedFromWindow() }}
+    override fun onDetachedFromWindow() { tone.release(); super.onDetachedFromWindow() }
+}
