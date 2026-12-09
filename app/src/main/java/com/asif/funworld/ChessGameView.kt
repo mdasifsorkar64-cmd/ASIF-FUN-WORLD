@@ -15,6 +15,7 @@ class ChessGameView(context: Context) : View(context) {
     private var finished = false
     private var message = "সাদা পক্ষের চাল"
     private fun dp(v: Float) = v * resources.displayMetrics.density
+    private fun dp(v: Int) = v.toFloat() * resources.displayMetrics.density
     private fun side(piece: Int) = piece > 0
     private fun inside(r: Int, c: Int) = r in 0..7 && c in 0..7
     private fun at(r: Int, c: Int) = board[r * 8 + c]
