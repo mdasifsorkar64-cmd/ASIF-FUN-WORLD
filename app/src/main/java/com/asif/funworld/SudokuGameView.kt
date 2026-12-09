@@ -126,7 +126,7 @@ class SudokuGameView(context: Context) : View(context) {
     }
     fun resetGame() {
         for (r in 0..8) for (col in 0..8) puzzle[r][col] = if (fixed[r][col]) solution[r][col] else 0
-        selectedRow = -1; selectedCol = -1; mistakes = 0; complete = false; invalidate()
+        selectedRow = -1; selectedCol = -1; mistakes = 0; complete = false; failed = false; invalidate()
     }
     override fun onDetachedFromWindow() { tone.release(); super.onDetachedFromWindow() }
 }
