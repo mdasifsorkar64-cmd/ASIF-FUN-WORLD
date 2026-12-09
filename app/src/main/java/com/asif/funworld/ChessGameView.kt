@@ -19,7 +19,15 @@ class ChessGameView(context: Context) : View(context) {
     private var selected = -1
     private var whiteTurn = true
     private var finished = false
-    private var message = "সাদা পক্ষের চাল"\n    private var matchLevel = 1\n    private var enPassantTarget = -1\n    private var whiteKingMoved = false\n    private var blackKingMoved = false\n    private var whiteLeftRookMoved = false\n    private var whiteRightRookMoved = false\n    private var blackLeftRookMoved = false\n    private var blackRightRookMoved = false
+    private var message = "সাদা পক্ষের চাল"
+    private var matchLevel = 1
+    private var enPassantTarget = -1
+    private var whiteKingMoved = false
+    private var blackKingMoved = false
+    private var whiteLeftRookMoved = false
+    private var whiteRightRookMoved = false
+    private var blackLeftRookMoved = false
+    private var blackRightRookMoved = false
     private fun dp(v: Float) = v * resources.displayMetrics.density
     private fun dp(v: Int) = v.toFloat() * resources.displayMetrics.density
     private fun side(piece: Int) = piece > 0
@@ -52,7 +60,8 @@ class ChessGameView(context: Context) : View(context) {
                     val start = if (sign > 0) 6 else 1
                     if (r==start && at(r+2*dir,c)==0) out.add((r+2*dir)*8+c)
                 }
-                for (dc in intArrayOf(-1,1)) if (inside(r+dir,c+dc) && at(r+dir,c+dc)!=0 && side(at(r+dir,c+dc)) != side(piece) && kotlin.math.abs(at(r+dir,c+dc))!=6) out.add((r+dir)*8+c+dc)\n                if (enPassantTarget >= 0 && enPassantTarget / 8 == r + dir && kotlin.math.abs(enPassantTarget % 8 - c) == 1) out.add(enPassantTarget)
+                for (dc in intArrayOf(-1,1)) if (inside(r+dir,c+dc) && at(r+dir,c+dc)!=0 && side(at(r+dir,c+dc)) != side(piece) && kotlin.math.abs(at(r+dir,c+dc))!=6) out.add((r+dir)*8+c+dc)
+                if (enPassantTarget >= 0 && enPassantTarget / 8 == r + dir && kotlin.math.abs(enPassantTarget % 8 - c) == 1) out.add(enPassantTarget)
             }
             2 -> for ((dr,dc) in listOf(-2 to -1,-2 to 1,-1 to -2,-1 to 2,1 to -2,1 to 2,2 to -1,2 to 1)) add(r+dr,c+dc)
             3,4,5 -> {
