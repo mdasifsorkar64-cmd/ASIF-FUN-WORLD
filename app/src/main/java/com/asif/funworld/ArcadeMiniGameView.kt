@@ -49,7 +49,7 @@ class ArcadeMiniGameView(context: Context, private val mode: Int, private val ga
     private val hazards = mutableListOf<Pair<Float, Float>>()
     private val stars = List(36) { Random.nextFloat() to Random.nextFloat() }
 
-    private fun dp(v: Int) = v * resources.displayMetrics.density
+    private fun dp(v: Int): Float = v * resources.displayMetrics.density
     private fun fill(color: Int) { paint.color = color; paint.style = Paint.Style.FILL; paint.textAlign = Paint.Align.LEFT; paint.typeface = Typeface.DEFAULT }
     private fun rect(c: Canvas, x: Float, y: Float, w: Float, h: Float, color: Int, radius: Float = dp(8)) {
         fill(color); c.drawRoundRect(x, y, x + w, y + h, radius, radius, paint)
@@ -278,10 +278,10 @@ class ArcadeMiniGameView(context: Context, private val mode: Int, private val ga
                     21 -> fishBite && abs(e.x-w*targetX)<w*.24f
                     24 -> ((e.x/w*4).toInt().coerceIn(0,3)==targetColor)
                     25 -> { if(e.y>h*.68f){ballY=.66f;ballX=(e.x/w).coerceIn(.2f,.8f);true}else false }
-                    26 -> { towerCount++; if(towerCount%2==0) { true } else false }
+                    26 -> { towerCount++; towerCount%2==0 }
                     else -> hit
                 }
-                if(success) award() else if(mode!=5 && mode!=6 && mode!=8 && mode!=14 && mode!=25 && mode!=26) damage()
+                if(success) award() else if(mode!=26) damage()
                 if(mode==26 && towerCount%2==0) { if(hazards.isNotEmpty()) hazards.removeAt(0) }
                 dragging=false; invalidate(); return true
             }
