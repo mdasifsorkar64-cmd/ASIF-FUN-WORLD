@@ -50,6 +50,18 @@ class MainActivity:Activity(){
  private fun action(p:LinearLayout,t:String,go:()->Unit){
   p.addView(TextView(this).apply{text=t;textSize=15f;gravity=Gravity.CENTER;setTextColor(WHITE);typeface=Typeface.DEFAULT_BOLD;background=GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,intArrayOf(0xFF245078.toInt(),0xFF593A91.toInt())).apply{cornerRadius=dp(15).toFloat()};isClickable=true;isFocusable=true;setOnClickListener{go()};setPadding(dp(12),dp(14),dp(12),dp(14))},LinearLayout.LayoutParams(-1,-2).apply{topMargin=dp(7);bottomMargin=dp(7)})
  }
+ private fun volumeControl(p:LinearLayout,apply:(Int)->Unit){
+  label(p,"SOUND VOLUME",10,MUTED,true)
+  val bar=SeekBar(this).apply{
+   max=100;progress=72
+   setOnSeekBarChangeListener(object:SeekBar.OnSeekBarChangeListener{
+    override fun onProgressChanged(seekBar:SeekBar?,progress:Int,fromUser:Boolean){apply(progress)}
+    override fun onStartTrackingTouch(seekBar:SeekBar?){}
+    override fun onStopTrackingTouch(seekBar:SeekBar?){}
+   })
+  }
+  p.addView(bar,LinearLayout.LayoutParams(-1,dp(38)))
+ }
  private fun back(p:LinearLayout){action(p,"←  BACK • আগের পেজে ফিরুন"){goBack()}}
  private fun goBack(){handler.removeCallbacksAndMessages(null);if(pages.isNotEmpty()){currentFrame=pages.removeAt(pages.lastIndex);setContentView(currentFrame!!)}else home()}
  private fun home(){
@@ -120,7 +132,7 @@ class MainActivity:Activity(){
   action(p,"▶  START / RESUME"){race.startRace()}
   action(p,"Ⅱ  PAUSE"){race.pauseRace()}
   action(p,"↻  RESTART"){race.resetRace()}
-  action(p,"🔊  SOUND ON / OFF"){race.toggleSound()}
+  action(p,"🔊  SOUND ON / OFF"){race.toggleSound()}\n  volumeControl(p){race.setSoundVolume(it)}
   label(p,"কন্ট্রোল: স্ক্রিনের নিচের LEFT / RIGHT দিয়ে স্টিয়ারিং, BRAKE দিয়ে গতি কমাও, GAS দিয়ে গতি বাড়াও। বাধা এড়িয়ে স্কোর বাড়াও।",11,MUTED)
   back(p)
  }
@@ -134,7 +146,7 @@ class MainActivity:Activity(){
   action(p,"▶  START / RESUME"){game.startGame()}
   action(p,"Ⅱ  PAUSE"){game.pauseGame()}
   action(p,"↻  RESTART"){game.resetGame()}
-  action(p,"🔊  SOUND ON / OFF"){game.toggleSound()}
+  action(p,"🔊  SOUND ON / OFF"){game.toggleSound()}\n  volumeControl(p){game.setSoundVolume(it)}
   label(p,game.instruction(),11,MUTED)
   back(p)
  }
@@ -142,7 +154,7 @@ class MainActivity:Activity(){
   val p=page("♟️ CHESS MASTER","দুইজনের পালা করে চাল • অফলাইন")
   val game=ChessGameView(this)
   p.addView(game,LinearLayout.LayoutParams(-1,0,1f))
-  action(p,"↻  NEW CHESS MATCH"){game.resetGame()}
+  action(p,"↻  NEW CHESS MATCH"){game.resetGame()}\n  action(p,"🔊  SOUND ON / OFF"){game.toggleSound()}\n  volumeControl(p){game.setSoundVolume(it)}
   label(p,"নিজের ঘুঁটি টাচ করে সবুজ চিহ্নিত ঘরে চাল দাও। রাজাকে চেক/ম্যাট করলে খেলা শেষ। পন শেষ সারিতে পৌঁছালে কুইন হবে।",11,MUTED)
   back(p)
  }
@@ -150,7 +162,7 @@ class MainActivity:Activity(){
   val p=page("🔢 SUDOKU MASTER","৯×৯ নাম্বার পাজল • অফলাইন")
   val game=SudokuGameView(this)
   p.addView(game,LinearLayout.LayoutParams(-1,0,1f))
-  action(p,"↻  NEW GAME / RESET"){game.resetGame()}
+  action(p,"↻  NEW GAME / RESET"){game.resetGame()}\n  action(p,"🔊  SOUND ON / OFF"){game.toggleSound()}\n  volumeControl(p){game.setSoundVolume(it)}
   label(p,"ঘর নির্বাচন করে নিচের ১–৯ থেকে সঠিক সংখ্যা বসাও। ভুল সংখ্যা দিলে ভুলের সংখ্যা বাড়বে।",11,MUTED)
   back(p)
  }
