@@ -109,7 +109,7 @@ class MainActivity:Activity(){
    arrayOf("Tower Defense","🏰","টাওয়ার ডিফেন্স"),
    arrayOf("Tank Battle","🛡️","ট্যাংক ব্যাটল")
   )
-  games.forEachIndexed{index,g->panel(p,g[0],g[2],g[1]){if(index==0||index==1)raceGame(index==0) else gameInfo(g[0],g[1],g[2],index)}}
+  games.forEachIndexed{index,g->panel(p,g[0],g[2],g[1]){if(index==0||index==1)raceGame(index==0) else miniGame(g[0],g[1],g[2],index)}}
   back(p)
  }
  private fun raceGame(isBike:Boolean){
@@ -124,30 +124,16 @@ class MainActivity:Activity(){
   label(p,"কন্ট্রোল: স্ক্রিনের নিচের LEFT / RIGHT দিয়ে স্টিয়ারিং, BRAKE দিয়ে গতি কমাও, GAS দিয়ে গতি বাড়াও। বাধা এড়িয়ে স্কোর বাড়াও।",11,MUTED)
   back(p)
  }
- private fun gameInfo(name:String,emoji:String,description:String,index:Int){
-  val p=page(emoji+" "+name.uppercase(),"GAME CONTROL CENTER")
-  label(p,description,16,WHITE,true)
-  val status=TextView(this).apply{text="READY TO PLAY";textSize=20f;gravity=Gravity.CENTER;setTextColor(CYAN);background=rounded(0xFF172744.toInt());setPadding(dp(12),dp(24),dp(12),dp(24))}
-  p.addView(status,LinearLayout.LayoutParams(-1,dp(110)))
-  var soundOn=true
-  val tone=android.media.ToneGenerator(android.media.AudioManager.STREAM_MUSIC,75)
-  val sound=TextView(this).apply{text="🔊 SOUND: ON";textSize=15f;gravity=Gravity.CENTER;setTextColor(WHITE);background=rounded(0xFF26334F.toInt());setPadding(0,dp(14),0,dp(14))}
-  p.addView(sound,LinearLayout.LayoutParams(-1,-2).apply{topMargin=dp(10)})
-  sound.setOnClickListener{soundOn=!soundOn;sound.text=if(soundOn)"🔊 SOUND: ON" else "🔇 SOUND: OFF"}
-  val music=TextView(this).apply{text="♫ MUSIC: OFF";textSize=15f;gravity=Gravity.CENTER;setTextColor(WHITE);background=rounded(0xFF26334F.toInt());setPadding(0,dp(14),0,dp(14))}
-  p.addView(music,LinearLayout.LayoutParams(-1,-2).apply{topMargin=dp(8)})
-  music.setOnClickListener{val on=music.text.toString().contains("OFF");music.text=if(on)"♫ MUSIC: ON" else "♫ MUSIC: OFF";if(soundOn)tone.startTone(android.media.ToneGenerator.TONE_PROP_BEEP,120)}
-  val volume=SeekBar(this).apply{max=100;progress=75}
-  label(p,"SOUND VOLUME",12,MUTED,true);p.addView(volume)
-  label(p,"GAME SETTINGS",13,PURPLE,true)
-  val difficulty=Spinner(this).apply{adapter=ArrayAdapter(this@MainActivity,android.R.layout.simple_spinner_dropdown_item,listOf("EASY","NORMAL","HARD"))}
-  p.addView(difficulty)
-  action(p,"▶  START / PLAY"){status.text="GAME STARTED • "+name;if(soundOn)tone.startTone(if(index<8)android.media.ToneGenerator.TONE_PROP_ACK else android.media.ToneGenerator.TONE_PROP_BEEP,160)}
-  action(p,"Ⅱ  PAUSE"){status.text="PAUSED"}
-  action(p,"↻  RESTART"){status.text="READY TO PLAY"}
-  if(index==0)action(p,"🏍️  OPEN TAP RUSH DEMO"){tapRush()}
-  if(index==15)action(p,"⚽  FOOTBALL MINI CHALLENGE"){guess()}
-  label(p,"নোট: এই পর্যায়ে গেম কন্ট্রোল/সেটিংসের কাঠামো তৈরি হচ্ছে। প্রতিটি গেমের পূর্ণ নিজস্ব খেলার মেকানিক্স ও আসল রেকর্ডেড সাউন্ড আলাদা করে যোগ করতে হবে।",11,MUTED)
+ private fun miniGame(name:String,emoji:String,description:String,index:Int){
+  val p=page(emoji+" "+name.uppercase(),"ARCADE CHALLENGE • OFFLINE")
+  label(p,description,15,WHITE,true)
+  val game=ArcadeMiniGameView(this,index,name)
+  p.addView(game,LinearLayout.LayoutParams(-1,0,1f).apply{topMargin=dp(8);bottomMargin=dp(8)})
+  action(p,"▶  START / RESUME"){game.startGame()}
+  action(p,"Ⅱ  PAUSE"){game.pauseGame()}
+  action(p,"↻  RESTART"){game.resetGame()}
+  action(p,"🔊  SOUND ON / OFF"){game.toggleSound()}
+  label(p,game.instruction(),11,MUTED)
   back(p)
  }
  private fun tapRush(){
@@ -260,5 +246,126 @@ class RacingGameView(context:Context,private val bike:Boolean):View(context){
    MotionEvent.ACTION_DOWN,MotionEvent.ACTION_MOVE->{if(e.y>h-dp(75)){val zone=(e.x/w*5).toInt().coerceIn(0,4);steer=if(zone==0)-1 else if(zone==1)1 else 0;throttle=if(zone==3)1 else if(zone==2)-1 else 0;if(e.action==MotionEvent.ACTION_DOWN&&soundOn&&zone==4)tone.startTone(android.media.ToneGenerator.TONE_DTMF_0,260);if(e.action==MotionEvent.ACTION_DOWN&&soundOn&&zone==3)tone.startTone(android.media.ToneGenerator.TONE_PROP_BEEP,80)}else{steer=if(e.x<w/2)-1 else 1};invalidate();return true}
    MotionEvent.ACTION_UP,MotionEvent.ACTION_CANCEL->{steer=0;throttle=0;return true}
   };return true
+ }
+}
+
+class ArcadeMiniGameView(context:Context,private val mode:Int,private val gameName:String):View(context){
+ private val p=Paint(Paint.ANTI_ALIAS_FLAG)
+ private val tone=android.media.ToneGenerator(android.media.AudioManager.STREAM_MUSIC,72)
+ private var sound=true
+ private var running=false
+ private var score=0
+ private var playerX=.5f
+ private var playerY=.72f
+ private var targetX=.5f
+ private var targetY=.35f
+ private var tick=0
+ private var lastX=0f
+ private var lastY=0f
+ private var dragDistance=0f
+ private var lives=3
+ private val rnd=Random
+ private fun dp(v:Int)=(v*resources.displayMetrics.density).toInt()
+ private fun col(c:Int){p.color=c;p.style=Paint.Style.FILL;p.strokeWidth=3f;p.textAlign=Paint.Align.LEFT}
+ private fun rect(c:Canvas,x:Float,y:Float,w:Float,h:Float,color:Int,r:Float=10f){col(color);c.drawRoundRect(x,y,x+w,y+h,r,r,p)}
+ private fun circle(c:Canvas,x:Float,y:Float,r:Float,color:Int){col(color);c.drawCircle(x,y,r,p)}
+ fun instruction():String=when(mode){
+  2->"জিপের স্টিয়ারিং: বাম/ডান পাশে টাচ করে পাথর এড়িয়ে যাও।"
+  3->"বাস চালাও: স্ক্রিনে বাম/ডান টাচ করে ট্রাফিক এড়িয়ে চল।"
+  4->"পার্কিং: গাড়িকে নির্দিষ্ট পার্কিং জোনে টাচ-ড্র্যাগ করে নাও।"
+  5->"স্টান্ট: বাধার কাছে এলে টাচ করে জাম্প করো।"
+  6->"মনস্টার ট্রাক: সামনে আসা বাধায় টাচ করে লাফিয়ে পার হও।"
+  7->"ড্রিফট: বাম-ডান সোয়াইপ করে বাঁক সামলাও।"
+  8->"জঙ্গল রান: বাধা এড়াতে টাচ করে জাম্প করো।"
+  9->"স্পেস শুটার: শত্রু/টার্গেটে টাচ করে গুলি করো।"
+  10->"জম্বি সারভাইভাল: স্ক্রিনে দেখা জম্বিগুলোতে টাচ করো।"
+  11->"হেলিকপ্টার: টাচ ধরে উচ্চতা নিয়ন্ত্রণ করো, বাধা এড়াও।"
+  12->"বিমান: বাম-ডান টাচ করে রিংয়ের মধ্যে দিয়ে উড়ো।"
+  13->"ট্রেন রানার: তিন লেনের মধ্যে টাচ করে লেন বদলাও।"
+  14->"জাম্প মাস্টার: প্ল্যাটফর্মে টাচ করে লাফ দাও।"
+  15->"ফুটবল: গোলপোস্টের দিকে সোয়াইপ করে শট নাও।"
+  16->"এয়ার হকি: আঙুল দিয়ে প্যাডেল সরিয়ে পাক ঠেকাও/মারো।"
+  17->"আর্চারি: টার্গেটে টাচ করে তীর ছোড়ো।"
+  18->"বাস্কেটবল: বল থেকে বাস্কেটে সোয়াইপ করো।"
+  19->"বোলিং: বলকে পিনের দিকে সোয়াইপ করো।"
+  20->"৮ বল পুল: কিউ বল থেকে টার্গেটের দিকে সোয়াইপ করো।"
+  21->"ফিশিং: মাছের কাছে টাচ করে ধরো।"
+  22->"চেস: বোর্ডের ঘর টাচ করে নিজের চাল দাও।"
+  23->"সুডোকু: ফাঁকা ঘর ও নিচের সংখ্যা বেছে নাও।"
+  24->"কালার ম্যাচ: উপরে দেখানো রঙের সঙ্গে মিল থাকা রঙ টাচ করো।"
+  25->"পিনবল: নিচের দুই পাশে টাচ করে ফ্লিপার চালাও।"
+  26->"টাওয়ার ডিফেন্স: শত্রুর পথে টাচ করে টাওয়ার বসাও।"
+  else->"ট্যাংক ব্যাটল: শত্রু ট্যাংকে টাচ করে গুলি করো।"
+ }
+ fun startGame(){running=true;invalidate()}
+ fun pauseGame(){running=false;invalidate()}
+ fun resetGame(){score=0;lives=3;tick=0;playerX=.5f;playerY=.72f;targetX=rnd.nextFloat()*.7f+.15f;targetY=.28f;running=false;invalidate()}
+ fun toggleSound(){sound=!sound;if(sound)tone.startTone(android.media.ToneGenerator.TONE_PROP_BEEP,100)}
+ private fun nextTarget(){targetX=rnd.nextFloat()*.72f+.14f;targetY=rnd.nextFloat()*.42f+.20f;tick++}
+ override fun onDraw(c:Canvas){
+  super.onDraw(c);val w=width.toFloat();val h=height.toFloat();if(w<=0||h<=0)return
+  c.drawColor(0xFF091326.toInt())
+  // Background and themed playfield
+  when(mode){
+   4,16,20->{rect(c,w*.07f,h*.12f,w*.86f,h*.76f,0xFF155D4B.toInt(),dp(22).toFloat());col(0xFFE6D9B8.toInt());p.style=Paint.Style.STROKE;p.strokeWidth=dp(2).toFloat();c.drawRect(w*.12f,h*.18f,w*.88f,h*.82f,p);p.style=Paint.Style.FILL}
+   9,11,12->{for(i in 0..24)circle(c,(i*73%w.toInt().coerceAtLeast(1)).toFloat(),(i*97%h.toInt().coerceAtLeast(1)).toFloat(),dp(1).toFloat(),0xFFB5C8E8.toInt())}
+   8,10,21->{rect(c,0f,h*.78f,w,h*.22f,0xFF174D36.toInt(),0f);for(i in 0..5)rect(c,i*w/5,h*.1f,w*.025f,h*.68f,0xFF245B42.toInt(),dp(8).toFloat())}
+   22,23->{val cell=w/9f;for(i in 0..9){col(0xFF9FB2D2.toInt());p.strokeWidth=if(i%3==0)dp(2).toFloat() else 1f;c.drawLine(i*cell,h*.16f,i*cell,h*.16f+cell*9,p);c.drawLine(0f,h*.16f+i*cell,w,h*.16f+i*cell,p)}}
+   else->{for(i in 0..5)rect(c,0f,h*(.18f+i*.13f),w,h*.008f,0x2235DFFF,0f)}
+  }
+  // Game objects / targets
+  val tx=w*targetX;val ty=h*targetY
+  when(mode){
+   2,3,5,6,7,8,11,12,13,14->{rect(c,tx-dp(20),ty-dp(24),dp(40).toFloat(),dp(48).toFloat(),if(mode==8)0xFF55D889.toInt() else 0xFFFF765F.toInt(),dp(8).toFloat())}
+   9,10,27->{circle(c,tx,ty,dp(22).toFloat(),if(mode==10)0xFF8CCB69.toInt() else 0xFFFF596F.toInt());circle(c,tx-dp(7),ty-dp(4),dp(3).toFloat(),WHITE);circle(c,tx+dp(7),ty-dp(4),dp(3).toFloat(),WHITE)}
+   15,17,18,19,20->{circle(c,tx,ty,dp(27).toFloat(),0xFFFFC857.toInt());circle(c,tx,ty,dp(17).toFloat(),0xFFFF6D7A.toInt());circle(c,tx,ty,dp(7).toFloat(),WHITE)}
+   21->{circle(c,tx,ty,dp(19).toFloat(),0xFF55C9E8.toInt());col(WHITE);p.strokeWidth=dp(3).toFloat();c.drawLine(tx-dp(18),ty,tx+dp(18),ty,p)}
+   22->{for(i in 0..4)circle(c,w*(.25f+i*.12f),h*(.30f+(i%2)*.10f),dp(12).toFloat(),if(i%2==0)WHITE else 0xFF111827.toInt())}
+   23->{col(WHITE);p.textSize=dp(24).toFloat();for(i in 0..8)c.drawText(((i+tick)%9+1).toString(),w*.12f+i*w*.085f,h*.48f,p)}
+   24->{val colors=intArrayOf(0xFFFF596F.toInt(),0xFF35DFFF.toInt(),0xFFFFC857.toInt(),0xFF9B6BFF.toInt());for(i in 0..3)circle(c,w*(.2f+i*.2f),h*.65f,dp(24).toFloat(),colors[i]);circle(c,tx,ty,dp(22).toFloat(),colors[(score+tick)%4])}
+   25,26->{circle(c,tx,ty,dp(18).toFloat(),0xFFFFC857.toInt());circle(c,w*.5f,h*.25f,dp(10).toFloat(),0xFF55D889.toInt())}
+   else->{rect(c,tx-dp(22),ty-dp(16),dp(44).toFloat(),dp(32).toFloat(),0xFF4C9DFF.toInt(),dp(7).toFloat())}
+  }
+  // Player / equipment
+  when(mode){
+   2,3,6,7,13->{rect(c,w*playerX-dp(20),h*.73f,dp(40).toFloat(),dp(55).toFloat(),0xFF35DFFF.toInt(),dp(8).toFloat())}
+   8,14->{circle(c,w*playerX,h*playerY,dp(17).toFloat(),0xFF35DFFF.toInt())}
+   11,12->{col(0xFF35DFFF.toInt());p.textSize=dp(38).toFloat();c.drawText(if(mode==11)"🚁" else "✈",w*playerX-dp(18),h*playerY,p)}
+   15,17,18,19,20,21,27->{circle(c,w*playerX,h*.76f,dp(15).toFloat(),0xFFFFC857.toInt())}
+   16,25->{rect(c,w*playerX-dp(28),h*.78f,dp(56).toFloat(),dp(18).toFloat(),0xFF35DFFF.toInt(),dp(8).toFloat())}
+   22,23->{circle(c,w*.5f,h*.70f,dp(10).toFloat(),CYAN)}
+   else->{circle(c,w*playerX,h*.76f,dp(18).toFloat(),CYAN)}
+  }
+  col(WHITE);p.typeface=Typeface.DEFAULT_BOLD;p.textSize=dp(18).toFloat();c.drawText("SCORE  $score",dp(14).toFloat(),dp(30).toFloat(),p)
+  p.textSize=dp(12).toFloat();c.drawText("LIVES  $lives",dp(14).toFloat(),dp(50).toFloat(),p)
+  if(!running){col(CYAN);p.textAlign=Paint.Align.CENTER;p.textSize=dp(21).toFloat();c.drawText(if(score==0)"READY • TAP START" else "PAUSED  •  SCORE $score",w/2,h*.10f,p);p.textAlign=Paint.Align.LEFT}
+  if(running){tick++;if(tick%45==0){nextTarget();if(mode==11||mode==12||mode==13||mode==14){targetY=(targetY+.10f).coerceAtMost(.68f)}};postInvalidateDelayed(45)}
+ }
+ override fun onTouchEvent(e:MotionEvent):Boolean{
+  val w=width.toFloat();val h=height.toFloat()
+  when(e.action){
+   MotionEvent.ACTION_DOWN->{lastX=e.x;lastY=e.y;dragDistance=0f;return true}
+   MotionEvent.ACTION_MOVE->{dragDistance+=kotlin.math.abs(e.x-lastX)+kotlin.math.abs(e.y-lastY);lastX=e.x;lastY=e.y;if(mode==4||mode==16||mode==20){playerX=(e.x/w).coerceIn(.1f,.9f);playerY=(e.y/h).coerceIn(.2f,.85f)};invalidate();return true}
+   MotionEvent.ACTION_UP->{
+    if(!running)return true
+    val dx=e.x-lastX;val dy=e.y-lastY
+    val hit=kotlin.math.abs(e.x-w*targetX)<w*.22f&&kotlin.math.abs(e.y-h*targetY)<h*.20f
+    val success=when(mode){
+     2,3,7,11,12,13->{playerX=(e.x/w).coerceIn(.12f,.88f);if(hit)true else {lives--;false}}
+     4,16,20->{playerX=(e.x/w).coerceIn(.12f,.88f);hit}
+     5,6,8,14,25->{if(e.y>h*.55f||dragDistance>dp(18))true else false}
+     9,10,17,21,27->{hit}
+     15,18,19->{kotlin.math.abs(dy)>dp(35)&&e.y<lastY}
+     22,23->{tick++;true}
+     24->{val chosen=((e.x/w*4).toInt()).coerceIn(0,3);chosen==(score+tick)%4}
+     26->{hit}
+     else->{hit||dragDistance>dp(30)}
+    }
+    if(success){score++;if(sound)tone.startTone(android.media.ToneGenerator.TONE_PROP_ACK,90);nextTarget()}else if(mode!=22&&mode!=23&&mode!=24){if(sound)tone.startTone(android.media.ToneGenerator.TONE_PROP_NACK,90)}
+    if(lives<=0){running=false}
+    invalidate();return true
+   }
+  }
+  return true
  }
 }
