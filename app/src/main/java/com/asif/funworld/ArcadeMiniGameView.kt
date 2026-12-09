@@ -104,6 +104,7 @@ class ArcadeMiniGameView(context: Context, private val mode: Int, private val ga
         targetX = Random.nextFloat() * .68f + .16f
         targetY = Random.nextFloat() * .34f + .24f
         targetColor = Random.nextInt(4)
+        if (mode == 13) targetX = listOf(.166f, .5f, .833f).random()
         if (mode == 21) { fishBite = false; fishTimer = 0 }
     }
     private fun award() {
@@ -237,6 +238,8 @@ class ArcadeMiniGameView(context: Context, private val mode: Int, private val ga
                     hazards.forEach { (x,y) ->
                         val speed=(.0035f+level*.001f)*(if(mode==10||mode==26)1.4f else 1f)
                         val ny=y+speed
+                        val collision = abs(x-playerX)<.12f && ny >= .68f && ny <= .82f && frame>=jumpUntil
+                        if(collision && mode in listOf(2,3,5,6,7,8,11,12,13,14,27)) damage()
                         if(ny>.88f) {
                             if(mode==10||mode==26) damage()
                         } else next.add(x to ny)
