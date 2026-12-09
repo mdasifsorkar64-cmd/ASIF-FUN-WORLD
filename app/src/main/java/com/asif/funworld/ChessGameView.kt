@@ -1,6 +1,6 @@
 package com.asif.funworld
 
-import android.content.Context
+import android.content.Context\nimport android.media.AudioManager\nimport android.media.ToneGenerator
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Typeface
@@ -8,7 +8,7 @@ import android.view.MotionEvent
 import android.view.View
 
 class ChessGameView(context: Context) : View(context) {
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)\n    private var tone = ToneGenerator(AudioManager.STREAM_MUSIC, 72)\n    private var soundOn = true\n    fun toggleSound() { soundOn = !soundOn; if (soundOn) tone.startTone(ToneGenerator.TONE_PROP_BEEP, 90) }\n    fun setSoundVolume(value: Int) { tone.release(); tone = ToneGenerator(AudioManager.STREAM_MUSIC, value.coerceIn(0, 100)) }
     private val board = IntArray(64)
     private var selected = -1
     private var whiteTurn = true
@@ -98,7 +98,7 @@ class ChessGameView(context: Context) : View(context) {
         return false
     }
     private fun finishMove(from: Int, to: Int) {
-        val piece=board[from]; board[to]=piece; board[from]=0
+        val piece=board[from]; val captured=board[to]!=0; board[to]=piece; board[from]=0\n        if(soundOn) tone.startTone(if(captured) ToneGenerator.TONE_PROP_NACK else ToneGenerator.TONE_PROP_ACK, 100)
         val row=to/8
         if(kotlin.math.abs(piece)==1 && (row==0 || row==7)) board[to]=if(piece>0)5 else -5
         whiteTurn=!whiteTurn; selected=-1
@@ -140,5 +140,5 @@ class ChessGameView(context: Context) : View(context) {
         else if(board[to]!=0 && side(board[to])==whiteTurn){selected=to;invalidate()}
         return true
     }
-    fun resetGame()=resetPosition()
+    fun resetGame()=resetPosition()\n    override fun onDetachedFromWindow() { tone.release(); super.onDetachedFromWindow() }
 }
