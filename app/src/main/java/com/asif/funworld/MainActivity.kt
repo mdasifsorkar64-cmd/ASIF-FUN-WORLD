@@ -166,7 +166,8 @@ class MainActivity:Activity(){
   val p=page("🔢 SUDOKU MASTER","৯×৯ নাম্বার পাজল • অফলাইন")
   val game=SudokuGameView(this)
   p.addView(game,LinearLayout.LayoutParams(-1,0,1f))
-  action(p,"↻  NEW GAME / RESET"){game.resetGame()}\n  action(p,"➡  NEXT LEVEL"){game.nextLevel()}
+  action(p,"↻  NEW GAME / RESET"){game.resetGame()}
+  action(p,"➡  NEXT LEVEL"){game.nextLevel()}
   action(p,"🔊  SOUND ON / OFF"){game.toggleSound()}
   volumeControl(p){game.setSoundVolume(it)}
   label(p,"ঘর নির্বাচন করে নিচের ১–৯ থেকে সঠিক সংখ্যা বসাও। ভুল সংখ্যা দিলে ভুলের সংখ্যা বাড়বে।",11,MUTED)
