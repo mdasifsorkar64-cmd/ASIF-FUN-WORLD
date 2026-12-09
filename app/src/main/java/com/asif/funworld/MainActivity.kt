@@ -30,7 +30,7 @@ class MainActivity:Activity(){
  private fun dp(v:Int)=(v*resources.displayMetrics.density).toInt()
  private fun page(title:String,sub:String="ASIF FUN WORLD • OFFLINE"):LinearLayout{
   val content=LinearLayout(this).apply{orientation=1;setPadding(dp(18),dp(20),dp(18),dp(18));background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(BG,0xFF0D1530.toInt()))}
-  val scroll=ScrollView(this).apply{fillViewport=true;setBackgroundColor(BG);isVerticalScrollBarEnabled=false;addView(content,ViewGroup.LayoutParams(-1,-1))}
+  val scroll=ScrollView(this).apply{isFillViewport=true;setBackgroundColor(BG);isVerticalScrollBarEnabled=false;addView(content,ViewGroup.LayoutParams(-1,-1))}
   val frame=FrameLayout(this).apply{setBackgroundColor(BG);addView(scroll,FrameLayout.LayoutParams(-1,-1))}
   currentFrame?.let{pages.add(it)};currentFrame=frame;setContentView(frame)
   label(content,title,25,CYAN,true);label(content,sub,11,MUTED);gap(content,18);return content
