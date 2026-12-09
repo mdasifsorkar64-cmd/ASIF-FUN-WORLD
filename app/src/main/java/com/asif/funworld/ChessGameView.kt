@@ -119,7 +119,7 @@ class ChessGameView(context: Context) : View(context) {
             if(selected>=0 && index in legalMoves(selected)){paint.color=0x8855E6A5.toInt();c.drawCircle(left+(col+.5f)*cell,top+(r+.5f)*cell,cell*.12f,paint)}
             val p=board[index]
             if(p!=0){
-                val glyph=when(kotlin.math.abs(p)){1->"♟";2->"♞";3->"♝";4->"♜";5->"♛";else->"♚"}
+                val glyph=if(p>0) when(p){1->"♙";2->"♘";3->"♗";4->"♖";5->"♕";else->"♔"} else when(-p){1->"♟";2->"♞";3->"♝";4->"♜";5->"♛";else->"♚"}
                 paint.textSize=cell*.72f;paint.textAlign=Paint.Align.CENTER;paint.typeface=Typeface.DEFAULT_BOLD
                 paint.color=if(p>0)0xFF101827.toInt() else 0xFFF9F4E9.toInt()
                 c.drawText(glyph,left+(col+.5f)*cell,top+(r+.76f)*cell,paint)
