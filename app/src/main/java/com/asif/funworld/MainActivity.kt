@@ -230,7 +230,7 @@ class RacingGameView(context:Context,private val bike:Boolean):View(context){
  private var paused=false
  private var crashed=false
  private var soundOn=true
- private val tone=android.media.ToneGenerator(android.media.AudioManager.STREAM_MUSIC,70)
+ private var tone=android.media.ToneGenerator(android.media.AudioManager.STREAM_MUSIC,70)
  private var steer=0
  private var throttle=0
  private var last=System.currentTimeMillis()
@@ -239,7 +239,7 @@ class RacingGameView(context:Context,private val bike:Boolean):View(context){
  fun startRace(){if(crashed)resetRace();running=true;paused=false;last=System.currentTimeMillis();invalidate()}
  fun pauseRace(){paused=true;running=false;invalidate()}
  fun resetRace(){score=0;speed=7f;obstacles.clear();crashed=false;paused=false;running=false;playerX=0f;invalidate()}
- fun toggleSound(){soundOn=!soundOn;if(soundOn)tone.startTone(android.media.ToneGenerator.TONE_PROP_BEEP,100);invalidate()}
+ fun toggleSound(){soundOn=!soundOn;if(soundOn)tone.startTone(android.media.ToneGenerator.TONE_PROP_BEEP,100);invalidate()}\n  fun setSoundVolume(v:Int){tone.release();tone=android.media.ToneGenerator(android.media.AudioManager.STREAM_MUSIC,v.coerceIn(0,100))}
  override fun onDraw(c:Canvas){
   super.onDraw(c);val w=width.toFloat();val h=height.toFloat();if(w<=0||h<=0)return
   if(playerX==0f)playerX=w*.5f
