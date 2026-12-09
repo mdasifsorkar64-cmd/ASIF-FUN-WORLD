@@ -37,6 +37,7 @@ class SudokuGameView(context: Context) : View(context) {
     private var complete = false
     private val fixed = Array(9) { r -> BooleanArray(9) { c -> puzzle[r][c] != 0 } }
     private fun dp(v: Float) = v * resources.displayMetrics.density
+    private fun dp(v: Int) = v.toFloat() * resources.displayMetrics.density
     private fun text(c: Canvas, value: String, x: Float, y: Float, size: Float, color: Int, bold: Boolean = false) {
         paint.color = color; paint.textSize = dp(size); paint.textAlign = Paint.Align.CENTER
         paint.typeface = if (bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
