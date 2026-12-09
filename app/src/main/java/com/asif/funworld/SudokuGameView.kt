@@ -1,6 +1,6 @@
 package com.asif.funworld
 
-import android.content.Context
+import android.content.Context\nimport android.media.AudioManager\nimport android.media.ToneGenerator
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Typeface
@@ -8,7 +8,7 @@ import android.view.MotionEvent
 import android.view.View
 
 class SudokuGameView(context: Context) : View(context) {
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)\n    private var tone = ToneGenerator(AudioManager.STREAM_MUSIC, 72)\n    private var soundOn = true\n    fun toggleSound() { soundOn = !soundOn; if (soundOn) tone.startTone(ToneGenerator.TONE_PROP_BEEP, 90) }\n    fun setSoundVolume(value: Int) { tone.release(); tone = ToneGenerator(AudioManager.STREAM_MUSIC, value.coerceIn(0, 100)) }
     private val puzzle = arrayOf(
         intArrayOf(5,3,0,0,7,0,0,0,0),
         intArrayOf(6,0,0,1,9,5,0,0,0),
@@ -98,7 +98,7 @@ class SudokuGameView(context: Context) : View(context) {
                 if (solution[selectedRow][selectedCol] == n) {
                     puzzle[selectedRow][selectedCol] = n
                     complete = puzzle.indices.all { r -> puzzle[r].contentEquals(solution[r]) }
-                } else mistakes++
+                } else { mistakes++; if (soundOn) tone.startTone(ToneGenerator.TONE_PROP_NACK, 110) }
             }
             invalidate(); return true
         }
