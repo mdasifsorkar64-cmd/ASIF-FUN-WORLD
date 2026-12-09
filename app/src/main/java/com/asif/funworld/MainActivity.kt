@@ -125,7 +125,7 @@ class MainActivity:Activity(){
   back(p)
  }
  private fun miniGame(name:String,emoji:String,description:String,index:Int){
-  if(index==23){sudokuGame();return}
+  if(index==22){chessGame();return}\n  if(index==23){sudokuGame();return}
   val p=page(emoji+" "+name.uppercase(),"ARCADE CHALLENGE • OFFLINE")
   label(p,description,15,WHITE,true)
   val game=ArcadeMiniGameView(this,index,name)
@@ -135,6 +135,14 @@ class MainActivity:Activity(){
   action(p,"↻  RESTART"){game.resetGame()}
   action(p,"🔊  SOUND ON / OFF"){game.toggleSound()}
   label(p,game.instruction(),11,MUTED)
+  back(p)
+ }
+ private fun chessGame(){
+  val p=page("♟️ CHESS MASTER","দুইজনের পালা করে চাল • অফলাইন")
+  val game=ChessGameView(this)
+  p.addView(game,LinearLayout.LayoutParams(-1,0,1f))
+  action(p,"↻  NEW CHESS MATCH"){game.resetGame()}
+  label(p,"নিজের ঘুঁটি টাচ করে সবুজ চিহ্নিত ঘরে চাল দাও। রাজাকে চেক/ম্যাট করলে খেলা শেষ। পন শেষ সারিতে পৌঁছালে কুইন হবে।",11,MUTED)
   back(p)
  }
  private fun sudokuGame(){
