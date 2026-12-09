@@ -132,7 +132,8 @@ class MainActivity:Activity(){
   action(p,"▶  START / RESUME"){race.startRace()}
   action(p,"Ⅱ  PAUSE"){race.pauseRace()}
   action(p,"↻  RESTART"){race.resetRace()}
-  action(p,"🔊  SOUND ON / OFF"){race.toggleSound()}\n  volumeControl(p){race.setSoundVolume(it)}
+  action(p,"🔊  SOUND ON / OFF"){race.toggleSound()}
+  volumeControl(p){race.setSoundVolume(it)}
   label(p,"কন্ট্রোল: স্ক্রিনের নিচের LEFT / RIGHT দিয়ে স্টিয়ারিং, BRAKE দিয়ে গতি কমাও, GAS দিয়ে গতি বাড়াও। বাধা এড়িয়ে স্কোর বাড়াও।",11,MUTED)
   back(p)
  }
@@ -146,7 +147,8 @@ class MainActivity:Activity(){
   action(p,"▶  START / RESUME"){game.startGame()}
   action(p,"Ⅱ  PAUSE"){game.pauseGame()}
   action(p,"↻  RESTART"){game.resetGame()}
-  action(p,"🔊  SOUND ON / OFF"){game.toggleSound()}\n  volumeControl(p){game.setSoundVolume(it)}
+  action(p,"🔊  SOUND ON / OFF"){game.toggleSound()}
+  volumeControl(p){game.setSoundVolume(it)}
   label(p,game.instruction(),11,MUTED)
   back(p)
  }
@@ -154,7 +156,9 @@ class MainActivity:Activity(){
   val p=page("♟️ CHESS MASTER","দুইজনের পালা করে চাল • অফলাইন")
   val game=ChessGameView(this)
   p.addView(game,LinearLayout.LayoutParams(-1,0,1f))
-  action(p,"↻  NEW CHESS MATCH"){game.resetGame()}\n  action(p,"🔊  SOUND ON / OFF"){game.toggleSound()}\n  volumeControl(p){game.setSoundVolume(it)}
+  action(p,"↻  NEW CHESS MATCH"){game.resetGame()}
+  action(p,"🔊  SOUND ON / OFF"){game.toggleSound()}
+  volumeControl(p){game.setSoundVolume(it)}
   label(p,"নিজের ঘুঁটি টাচ করে সবুজ চিহ্নিত ঘরে চাল দাও। রাজাকে চেক/ম্যাট করলে খেলা শেষ। পন শেষ সারিতে পৌঁছালে কুইন হবে।",11,MUTED)
   back(p)
  }
@@ -162,7 +166,9 @@ class MainActivity:Activity(){
   val p=page("🔢 SUDOKU MASTER","৯×৯ নাম্বার পাজল • অফলাইন")
   val game=SudokuGameView(this)
   p.addView(game,LinearLayout.LayoutParams(-1,0,1f))
-  action(p,"↻  NEW GAME / RESET"){game.resetGame()}\n  action(p,"🔊  SOUND ON / OFF"){game.toggleSound()}\n  volumeControl(p){game.setSoundVolume(it)}
+  action(p,"↻  NEW GAME / RESET"){game.resetGame()}\n  action(p,"➡  NEXT LEVEL"){game.nextLevel()}
+  action(p,"🔊  SOUND ON / OFF"){game.toggleSound()}
+  volumeControl(p){game.setSoundVolume(it)}
   label(p,"ঘর নির্বাচন করে নিচের ১–৯ থেকে সঠিক সংখ্যা বসাও। ভুল সংখ্যা দিলে ভুলের সংখ্যা বাড়বে।",11,MUTED)
   back(p)
  }
@@ -239,7 +245,8 @@ class RacingGameView(context:Context,private val bike:Boolean):View(context){
  fun startRace(){if(crashed)resetRace();running=true;paused=false;last=System.currentTimeMillis();invalidate()}
  fun pauseRace(){paused=true;running=false;invalidate()}
  fun resetRace(){score=0;speed=7f;obstacles.clear();crashed=false;paused=false;running=false;playerX=0f;invalidate()}
- fun toggleSound(){soundOn=!soundOn;if(soundOn)tone.startTone(android.media.ToneGenerator.TONE_PROP_BEEP,100);invalidate()}\n  fun setSoundVolume(v:Int){tone.release();tone=android.media.ToneGenerator(android.media.AudioManager.STREAM_MUSIC,v.coerceIn(0,100))}
+ fun toggleSound(){soundOn=!soundOn;if(soundOn)tone.startTone(android.media.ToneGenerator.TONE_PROP_BEEP,100);invalidate()}
+  fun setSoundVolume(v:Int){tone.release();tone=android.media.ToneGenerator(android.media.AudioManager.STREAM_MUSIC,v.coerceIn(0,100))}
  override fun onDraw(c:Canvas){
   super.onDraw(c);val w=width.toFloat();val h=height.toFloat();if(w<=0||h<=0)return
   if(playerX==0f)playerX=w*.5f
