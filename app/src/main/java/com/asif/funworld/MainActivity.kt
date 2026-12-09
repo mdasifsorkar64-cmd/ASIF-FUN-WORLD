@@ -235,7 +235,7 @@ class RacingGameView(context:Context,private val bike:Boolean):View(context){
  private var speed=7f
  private var running=false
  private var paused=false
- private var crashed=false
+ private var crashed=false\n  private var finished=false\n  private var level=1
  private var soundOn=true
  private var tone=android.media.ToneGenerator(android.media.AudioManager.STREAM_MUSIC,70)
  private var steer=0
@@ -243,9 +243,9 @@ class RacingGameView(context:Context,private val bike:Boolean):View(context){
  private var last=System.currentTimeMillis()
  private fun color(c:Int)=paint.apply{color=c;style=Paint.Style.FILL;clearShadowLayer()}
  private fun rect(c:Canvas,l:Float,t:Float,r:Float,b:Float,col:Int,rad:Float=12f){color(col);c.drawRoundRect(l,t,r,b,rad,rad,paint)}
- fun startRace(){if(crashed)resetRace();running=true;paused=false;last=System.currentTimeMillis();invalidate()}
+ fun startRace(){if(crashed||finished)resetRace();running=true;paused=false;last=System.currentTimeMillis();invalidate()}
  fun pauseRace(){paused=true;running=false;invalidate()}
- fun resetRace(){score=0;speed=7f;obstacles.clear();crashed=false;paused=false;running=false;playerX=0f;invalidate()}
+ fun resetRace(){score=0;level=1;speed=7f;obstacles.clear();crashed=false;finished=false;paused=false;running=false;playerX=0f;invalidate()}
  fun toggleSound(){soundOn=!soundOn;if(soundOn)tone.startTone(android.media.ToneGenerator.TONE_PROP_BEEP,100);invalidate()}
   fun setSoundVolume(v:Int){tone.release();tone=android.media.ToneGenerator(android.media.AudioManager.STREAM_MUSIC,v.coerceIn(0,100))}
  override fun onDraw(c:Canvas){
@@ -262,7 +262,7 @@ class RacingGameView(context:Context,private val bike:Boolean):View(context){
    playerX=(playerX+steer*dp(5)*dt).coerceIn(roadL+dp(35),roadR-dp(35))
    speed=(speed+throttle*.12f).coerceIn(4f,13f)
    val next=mutableListOf<Pair<Float,Float>>()
-   for(o in obstacles){val y=o.second+speed*dt*2.3f;if(y>h+dp(40)){score++;if(soundOn&&score%5==0)tone.startTone(android.media.ToneGenerator.TONE_PROP_BEEP,45)}else{next.add(o.first to y);if(kotlin.math.abs(o.first-playerX)<dp(if(bike)24 else 31)&&y>h*.70f&&y<h*.90f){crashed=true;running=false;if(soundOn)tone.startTone(android.media.ToneGenerator.TONE_PROP_NACK,350)}}}
+   for(o in obstacles){val y=o.second+speed*dt*2.3f;if(y>h+dp(40)){score++;if(score>=level*10){if(level>=5){finished=true;running=false}else level++};if(soundOn&&score%5==0)tone.startTone(android.media.ToneGenerator.TONE_PROP_BEEP,45)}else{next.add(o.first to y);if(kotlin.math.abs(o.first-playerX)<dp(if(bike)24 else 31)&&y>h*.70f&&y<h*.90f){crashed=true;running=false;if(soundOn)tone.startTone(android.media.ToneGenerator.TONE_PROP_NACK,350)}}}
    obstacles=next
    if(obstacles.size<4&&random.nextFloat()<.035f){val lanes=listOf(.31f,.5f,.69f);obstacles.add(w*lanes.random() to -dp(35).toFloat())}
   }else{last=System.currentTimeMillis()}
@@ -270,12 +270,12 @@ class RacingGameView(context:Context,private val bike:Boolean):View(context){
   val py=h*.79f
   if(bike){rect(c,playerX-dp(10),py-dp(30),playerX+dp(10),py+dp(30),0xFF35DFFF.toInt(),dp(9).toFloat());color(0xFF111827.toInt());c.drawCircle(playerX,py-dp(23),dp(8).toFloat(),paint);c.drawCircle(playerX,py+dp(23),dp(8).toFloat(),paint);rect(c,playerX-dp(4),py-dp(9),playerX+dp(4),py+dp(10),0xFF9B6BFF.toInt(),dp(4).toFloat())}
   else{rect(c,playerX-dp(23),py-dp(34),playerX+dp(23),py+dp(34),0xFF35DFFF.toInt(),dp(9).toFloat());rect(c,playerX-dp(15),py-dp(23),playerX+dp(15),py-dp(5),0xFF142A40.toInt(),dp(5).toFloat());rect(c,playerX-dp(16),py+dp(15),playerX+dp(16),py+dp(25),0xFF9B6BFF.toInt(),dp(4).toFloat())}
-  color(WHITE);paint.textSize=dp(17).toFloat();paint.typeface=Typeface.DEFAULT_BOLD;c.drawText("SCORE $score",dp(14).toFloat(),dp(28).toFloat(),paint);c.drawText("SPEED "+speed.toInt(),dp(14).toFloat(),dp(51).toFloat(),paint)
+  color(WHITE);paint.textSize=dp(17).toFloat();paint.typeface=Typeface.DEFAULT_BOLD;c.drawText("SCORE $score",dp(14).toFloat(),dp(28).toFloat(),paint);c.drawText("SPEED "+speed.toInt(),dp(14).toFloat(),dp(51).toFloat(),paint);c.drawText("LEVEL "+level+"/5",dp(14).toFloat(),dp(72).toFloat(),paint)
   val labels=listOf("◀ LEFT","RIGHT ▶","BRAKE","GAS","HORN")
   val centers=listOf(w*.10f,w*.30f,w*.50f,w*.70f,w*.90f)
   labels.forEachIndexed{i,t->rect(c,centers[i]-w*.085f,h-dp(62),centers[i]+w*.085f,h-dp(10),if(i==3)0xFF176C62.toInt() else if(i==4)0xFF79502B.toInt() else 0xFF273B5C.toInt(),dp(12).toFloat());color(WHITE);paint.textSize=dp(10).toFloat();paint.textAlign=Paint.Align.CENTER;c.drawText(t,centers[i],h-dp(30),paint)}
   paint.textAlign=Paint.Align.LEFT
-  if(!running||paused||crashed){color(0xCC050A16.toInt());c.drawRect(0f,0f,w,h*.62f,paint);color(CYAN);paint.textAlign=Paint.Align.CENTER;paint.textSize=dp(22).toFloat();paint.typeface=Typeface.DEFAULT_BOLD;c.drawText(if(crashed)"CRASH! SCORE $score" else if(paused)"PAUSED" else "READY TO RACE",w/2,h*.30f,paint);paint.textSize=dp(13).toFloat();c.drawText(if(crashed)"RESTART চাপো" else "START চাপো, তারপর কন্ট্রোল ব্যবহার করো",w/2,h*.30f+dp(27),paint);paint.textAlign=Paint.Align.LEFT}
+  if(!running||paused||crashed||finished){color(0xCC050A16.toInt());c.drawRect(0f,0f,w,h*.62f,paint);color(CYAN);paint.textAlign=Paint.Align.CENTER;paint.textSize=dp(22).toFloat();paint.typeface=Typeface.DEFAULT_BOLD;c.drawText(if(finished)"YOU WIN! ALL 5 LEVELS" else if(crashed)"CRASH! SCORE $score" else if(paused)"PAUSED" else "READY TO RACE",w/2,h*.30f,paint);paint.textSize=dp(13).toFloat();c.drawText(if(finished||crashed)"RESTART চাপো" else "START চাপো, তারপর কন্ট্রোল ব্যবহার করো",w/2,h*.30f+dp(27),paint);paint.textAlign=Paint.Align.LEFT}
   if(running&&!paused&&!crashed)postInvalidateDelayed(33)
  }
  override fun onTouchEvent(e:MotionEvent):Boolean{
