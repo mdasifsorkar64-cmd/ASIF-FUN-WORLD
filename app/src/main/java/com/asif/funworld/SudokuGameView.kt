@@ -33,7 +33,7 @@ class SudokuGameView(context: Context) : View(context) {
     )
     private var selectedRow = -1
     private var selectedCol = -1
-    private var mistakes = 0
+    private var mistakes = 0\n    private var level = 1
     private var complete = false
     private val fixed = Array(9) { r -> BooleanArray(9) { c -> puzzle[r][c] != 0 } }
     private fun dp(v: Float) = v * resources.displayMetrics.density
@@ -77,7 +77,7 @@ class SudokuGameView(context: Context) : View(context) {
             c.drawRoundRect(dp(16) + (n - 1) * keyW, keyTop, dp(16) + n * keyW - dp(3), keyTop + dp(46), dp(7), dp(7), paint)
             text(c, n.toString(), dp(16) + (n - .5f) * keyW, keyTop + dp(30), 17f, 0xFF35DFFF.toInt(), true)
         }
-        text(c, "ভুল: $mistakes    •    ফাঁকা ঘর: ${puzzle.sumOf { row -> row.count { it == 0 } }}", w / 2f, keyTop + dp(72), 13f, 0xFF9AA8C7.toInt())
+        text(c, "LEVEL $level  •  ভুল: $mistakes  •  ফাঁকা: ${puzzle.sumOf { row -> row.count { it == 0 } }}", w / 2f, keyTop + dp(72), 13f, 0xFF9AA8C7.toInt())
         if (complete) text(c, "🎉 SUDOKU SOLVED!", w / 2f, keyTop + dp(102), 18f, 0xFF55E6A5.toInt(), true)
     }
     override fun onTouchEvent(e: MotionEvent): Boolean {
