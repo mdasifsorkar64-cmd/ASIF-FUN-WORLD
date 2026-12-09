@@ -2,7 +2,7 @@ name: Build Android APK
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/arcade-design-sound]
   workflow_dispatch:
 
 jobs:
