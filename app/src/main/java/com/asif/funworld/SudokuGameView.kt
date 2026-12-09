@@ -42,6 +42,7 @@ class SudokuGameView(context: Context) : View(context) {
     private var mistakes = 0
     private var level = 1
     private var complete = false
+    private var failed = false
     private val fixed = Array(9) { r -> BooleanArray(9) { c -> puzzle[r][c] != 0 } }
     private fun dp(v: Float) = v * resources.displayMetrics.density
     private fun dp(v: Int) = v.toFloat() * resources.displayMetrics.density
@@ -85,10 +86,11 @@ class SudokuGameView(context: Context) : View(context) {
             text(c, n.toString(), dp(16) + (n - .5f) * keyW, keyTop + dp(30), 17f, 0xFF35DFFF.toInt(), true)
         }
         text(c, "LEVEL $level  •  ভুল: $mistakes  •  ফাঁকা: ${puzzle.sumOf { row -> row.count { it == 0 } }}", w / 2f, keyTop + dp(72), 13f, 0xFF9AA8C7.toInt())
-        if (complete) text(c, "🎉 SUDOKU SOLVED!", w / 2f, keyTop + dp(102), 18f, 0xFF55E6A5.toInt(), true)
+        if (complete) text(c, "🎉 LEVEL CLEARED!", w / 2f, keyTop + dp(102), 18f, 0xFF55E6A5.toInt(), true)
+        if (failed) text(c, "GAME OVER • RESTART", w / 2f, keyTop + dp(102), 18f, 0xFFFF758B.toInt(), true)
     }
     override fun onTouchEvent(e: MotionEvent): Boolean {
-        if (e.action != MotionEvent.ACTION_UP || complete) return true
+        if (e.action != MotionEvent.ACTION_UP || complete || failed) return true
         val w = width.toFloat(); val h = height.toFloat()
         val side = minOf(w - dp(20), h - dp(150))
         val left = (w - side) / 2f; val top = dp(22); val cell = side / 9f
@@ -106,7 +108,7 @@ class SudokuGameView(context: Context) : View(context) {
                     puzzle[selectedRow][selectedCol] = n
                     if (soundOn) tone.startTone(ToneGenerator.TONE_PROP_ACK, 90)
                     complete = puzzle.indices.all { r -> puzzle[r].contentEquals(solution[r]) }
-                } else { mistakes++; if (soundOn) tone.startTone(ToneGenerator.TONE_PROP_NACK, 110) }
+                } else { mistakes++; if (soundOn) tone.startTone(ToneGenerator.TONE_PROP_NACK, 110); if (mistakes >= 3) failed = true }
             }
             invalidate(); return true
         }
@@ -120,7 +122,7 @@ class SudokuGameView(context: Context) : View(context) {
             solution[r][col] = ((old + level - 2) % 9) + 1
             puzzle[r][col] = if (fixed[r][col]) solution[r][col] else 0
         }
-        selectedRow = -1; selectedCol = -1; mistakes = 0; complete = false; invalidate()
+        selectedRow = -1; selectedCol = -1; mistakes = 0; complete = false; failed = false; invalidate()
     }
     fun resetGame() {
         for (r in 0..8) for (col in 0..8) puzzle[r][col] = if (fixed[r][col]) solution[r][col] else 0
