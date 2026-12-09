@@ -235,7 +235,9 @@ class RacingGameView(context:Context,private val bike:Boolean):View(context){
  private var speed=7f
  private var running=false
  private var paused=false
- private var crashed=false\n  private var finished=false\n  private var level=1
+ private var crashed=false
+ private var finished=false
+ private var level=1
  private var soundOn=true
  private var tone=android.media.ToneGenerator(android.media.AudioManager.STREAM_MUSIC,70)
  private var steer=0
