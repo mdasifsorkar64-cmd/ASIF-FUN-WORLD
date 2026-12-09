@@ -358,7 +358,7 @@ class ArcadeMiniGameView(context:Context,private val mode:Int,private val gameNa
    else->{circle(c,w*playerX,h*.76f,dp(18).toFloat(),CYAN)}
   }
   col(WHITE);p.typeface=Typeface.DEFAULT_BOLD;p.textSize=dp(18).toFloat();c.drawText("SCORE  $score",dp(14).toFloat(),dp(30).toFloat(),p)
-  p.textSize=dp(12).toFloat();c.drawText("LIVES  $lives",dp(14).toFloat(),dp(50).toFloat(),p)
+  p.textSize=dp(12).toFloat();c.drawText("LIVES  $lives",dp(14).toFloat(),dp(50).toFloat(),p);c.drawText("LEVEL  ${score/10+1}",dp(14).toFloat(),dp(68).toFloat(),p)
   if(!running){col(CYAN);p.textAlign=Paint.Align.CENTER;p.textSize=dp(21).toFloat();c.drawText(if(gameOver)"GAME OVER • SCORE $score" else if(score==0)"READY • TAP START" else "PAUSED • SCORE $score",w/2,h*.10f,p);p.textAlign=Paint.Align.LEFT}
   if(running){tick++;if(tick%45==0){nextTarget();if(mode==11||mode==12||mode==13||mode==14){targetY=(targetY+.10f).coerceAtMost(.68f)}};postInvalidateDelayed(45)}
  }
@@ -382,7 +382,7 @@ class ArcadeMiniGameView(context:Context,private val mode:Int,private val gameNa
      26->{hit}
      else->{hit||dragDistance>dp(30)}
     }
-    if(success){score++;if(sound)tone.startTone(android.media.ToneGenerator.TONE_PROP_ACK,90);nextTarget()}else if(mode!=22&&mode!=23&&mode!=24){if(sound)tone.startTone(android.media.ToneGenerator.TONE_PROP_NACK,90)}
+    if(success){score++;if(sound)tone.startTone(android.media.ToneGenerator.TONE_PROP_ACK,90);nextTarget()}else if(mode!=22&&mode!=23&&mode!=24){if(mode in listOf(9,10,11,12,13,14,15,17,18,19,20,21,26,27))lives--;if(sound)tone.startTone(android.media.ToneGenerator.TONE_PROP_NACK,90)}
     if(lives<=0){running=false;gameOver=true}
     invalidate();return true
    }
