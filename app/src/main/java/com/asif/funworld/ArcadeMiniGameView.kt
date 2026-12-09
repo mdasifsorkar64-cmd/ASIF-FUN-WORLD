@@ -37,7 +37,7 @@ class ArcadeMiniGameView(context: Context, private val mode: Int, private val ga
     private var lastY = 0f
     private var dragging = false
     private var jumpUntil = 0
-    private var towerCount = 0
+    private var towerCount = 0\n    private var pinballLaunched = false
     private var lane = 1
     private var fishBite = false
     private var fishTimer = 0
@@ -70,7 +70,7 @@ class ArcadeMiniGameView(context: Context, private val mode: Int, private val ga
     fun resetGame() {
         running = false; gameOver = false; won = false; score = 0; lives = 3; level = 1; frame = 0
         playerX = .5f; playerY = .76f; targetX = .5f; targetY = .30f; lane = 1
-        jumpUntil = 0; towerCount = 0; fishBite = false; fishTimer = 0; ballX = .5f; ballY = .72f
+        jumpUntil = 0; towerCount = 0; pinballLaunched = false; fishBite = false; fishTimer = 0; ballX = .5f; ballY = .72f
         hazards.clear(); nextTarget(); invalidate()
     }
     fun instruction(): String = when (mode) {
@@ -242,7 +242,7 @@ class ArcadeMiniGameView(context: Context, private val mode: Int, private val ga
                     }
                     hazards.clear(); hazards.addAll(next)
                     if(mode==21) { fishTimer++; if(fishTimer>65){fishBite=true;fishTimer=0} }
-                    if(mode==25) { ballY=(ballY-.004f).coerceAtLeast(.24f); if(ballY<=.24f){ballY=.72f;score++;if(score%3==0)award()} }
+                    if(mode==25 && pinballLaunched) { ballY=(ballY-.006f).coerceAtLeast(.24f); if(ballY<=.24f){ballY=.72f;pinballLaunched=false;award()} }
                 }
             }
             if(frame%95==0 && mode in listOf(2,3,7,11,12,13,14)) nextTarget()
@@ -274,14 +274,14 @@ class ArcadeMiniGameView(context: Context, private val mode: Int, private val ga
                     13 -> { lane=if(e.x<w/3)0 else if(e.x>w*2/3)2 else 1; playerX=(lane+0.5f)/3f; hit }
                     15,18,19,20 -> dy < -dp(30) && hit
                     16 -> { playerX=(e.x/w).coerceIn(.1f,.9f); playerY=(e.y/h).coerceIn(.1f,.9f); hit }
-                    17 -> { val endX=e.x+dx*.65f; val endY=e.y+dy*.65f; hypot(endX-w*targetX,endY-h*targetY)<w*.18f }
+                    17 -> { hypot(dx,dy)>dp(30) && hypot(e.x-w*targetX,e.y-h*targetY)<w*.18f }
                     21 -> fishBite && abs(e.x-w*targetX)<w*.24f
                     24 -> ((e.x/w*4).toInt().coerceIn(0,3)==targetColor)
-                    25 -> { if(e.y>h*.68f){ballY=.66f;ballX=(e.x/w).coerceIn(.2f,.8f);true}else false }
+                    25 -> { if(e.y>h*.68f){if(!pinballLaunched){pinballLaunched=true;ballY=.72f};ballX=(e.x/w).coerceIn(.2f,.8f);true}else false }
                     26 -> { towerCount++; towerCount%2==0 }
                     else -> hit
                 }
-                if(success) award() else if(mode!=26) damage()
+                if(success) { if(mode!=25) award() } else if(mode!=26 && mode!=25) damage()
                 if(mode==26 && towerCount%2==0) { if(hazards.isNotEmpty()) hazards.removeAt(0) }
                 dragging=false; invalidate(); return true
             }
