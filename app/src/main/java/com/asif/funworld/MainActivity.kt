@@ -247,9 +247,9 @@ class RacingGameView(context:Context,private val bike:Boolean):View(context){
   if(bike){rect(c,playerX-dp(10),py-dp(30),playerX+dp(10),py+dp(30),0xFF35DFFF.toInt(),dp(9).toFloat());color(0xFF111827.toInt());c.drawCircle(playerX,py-dp(23),dp(8).toFloat(),paint);c.drawCircle(playerX,py+dp(23),dp(8).toFloat(),paint);rect(c,playerX-dp(4),py-dp(9),playerX+dp(4),py+dp(10),0xFF9B6BFF.toInt(),dp(4).toFloat())}
   else{rect(c,playerX-dp(23),py-dp(34),playerX+dp(23),py+dp(34),0xFF35DFFF.toInt(),dp(9).toFloat());rect(c,playerX-dp(15),py-dp(23),playerX+dp(15),py-dp(5),0xFF142A40.toInt(),dp(5).toFloat());rect(c,playerX-dp(16),py+dp(15),playerX+dp(16),py+dp(25),0xFF9B6BFF.toInt(),dp(4).toFloat())}
   color(WHITE);paint.textSize=dp(17).toFloat();paint.typeface=Typeface.DEFAULT_BOLD;c.drawText("SCORE $score",dp(14).toFloat(),dp(28).toFloat(),paint);c.drawText("SPEED "+speed.toInt(),dp(14).toFloat(),dp(51).toFloat(),paint)
-  val labels=listOf("◀ LEFT","RIGHT ▶","BRAKE","GAS")
-  val centers=listOf(w*.13f,w*.37f,w*.63f,w*.87f)
-  labels.forEachIndexed{i,t->rect(c,centers[i]-w*.105f,h-dp(62),centers[i]+w*.105f,h-dp(10),if(i==3)0xFF176C62.toInt() else 0xFF273B5C.toInt(),dp(12).toFloat());color(WHITE);paint.textSize=dp(11).toFloat();paint.textAlign=Paint.Align.CENTER;c.drawText(t,centers[i],h-dp(30),paint)}
+  val labels=listOf("◀ LEFT","RIGHT ▶","BRAKE","GAS","HORN")
+  val centers=listOf(w*.10f,w*.30f,w*.50f,w*.70f,w*.90f)
+  labels.forEachIndexed{i,t->rect(c,centers[i]-w*.085f,h-dp(62),centers[i]+w*.085f,h-dp(10),if(i==3)0xFF176C62.toInt() else if(i==4)0xFF79502B.toInt() else 0xFF273B5C.toInt(),dp(12).toFloat());color(WHITE);paint.textSize=dp(10).toFloat();paint.textAlign=Paint.Align.CENTER;c.drawText(t,centers[i],h-dp(30),paint)}
   paint.textAlign=Paint.Align.LEFT
   if(!running||paused||crashed){color(0xCC050A16.toInt());c.drawRect(0f,0f,w,h*.62f,paint);color(CYAN);paint.textAlign=Paint.Align.CENTER;paint.textSize=dp(22).toFloat();paint.typeface=Typeface.DEFAULT_BOLD;c.drawText(if(crashed)"CRASH! SCORE $score" else if(paused)"PAUSED" else "READY TO RACE",w/2,h*.30f,paint);paint.textSize=dp(13).toFloat();c.drawText(if(crashed)"RESTART চাপো" else "START চাপো, তারপর কন্ট্রোল ব্যবহার করো",w/2,h*.30f+dp(27),paint);paint.textAlign=Paint.Align.LEFT}
   if(running&&!paused&&!crashed)postInvalidateDelayed(33)
@@ -257,7 +257,7 @@ class RacingGameView(context:Context,private val bike:Boolean):View(context){
  override fun onTouchEvent(e:MotionEvent):Boolean{
   val w=width.toFloat();val h=height.toFloat()
   when(e.action){
-   MotionEvent.ACTION_DOWN,MotionEvent.ACTION_MOVE->{if(e.y>h-dp(75)){val zone=(e.x/w*4).toInt().coerceIn(0,3);steer=if(zone==0)-1 else if(zone==1)1 else 0;throttle=if(zone==3)1 else if(zone==2)-1 else 0}else{steer=if(e.x<w/2)-1 else 1};invalidate();return true}
+   MotionEvent.ACTION_DOWN,MotionEvent.ACTION_MOVE->{if(e.y>h-dp(75)){val zone=(e.x/w*5).toInt().coerceIn(0,4);steer=if(zone==0)-1 else if(zone==1)1 else 0;throttle=if(zone==3)1 else if(zone==2)-1 else 0;if(e.action==MotionEvent.ACTION_DOWN&&soundOn&&zone==4)tone.startTone(android.media.ToneGenerator.TONE_DTMF_0,260);if(e.action==MotionEvent.ACTION_DOWN&&soundOn&&zone==3)tone.startTone(android.media.ToneGenerator.TONE_PROP_BEEP,80)}else{steer=if(e.x<w/2)-1 else 1};invalidate();return true}
    MotionEvent.ACTION_UP,MotionEvent.ACTION_CANCEL->{steer=0;throttle=0;return true}
   };return true
  }
