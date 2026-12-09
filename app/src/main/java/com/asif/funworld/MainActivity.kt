@@ -203,6 +203,7 @@ class GlowCanvas(context:Context):View(context){
 
  
 class RacingGameView(context:Context,private val bike:Boolean):View(context){
+ private fun dp(v:Int)=(v*resources.displayMetrics.density).toInt()
  private val paint=Paint(Paint.ANTI_ALIAS_FLAG)
  private val random=Random
  private var playerX=0f
