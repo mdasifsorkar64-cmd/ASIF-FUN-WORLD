@@ -125,6 +125,7 @@ class MainActivity:Activity(){
   back(p)
  }
  private fun miniGame(name:String,emoji:String,description:String,index:Int){
+  if(index==23){sudokuGame();return}
   val p=page(emoji+" "+name.uppercase(),"ARCADE CHALLENGE • OFFLINE")
   label(p,description,15,WHITE,true)
   val game=ArcadeMiniGameView(this,index,name)
@@ -134,6 +135,14 @@ class MainActivity:Activity(){
   action(p,"↻  RESTART"){game.resetGame()}
   action(p,"🔊  SOUND ON / OFF"){game.toggleSound()}
   label(p,game.instruction(),11,MUTED)
+  back(p)
+ }
+ private fun sudokuGame(){
+  val p=page("🔢 SUDOKU MASTER","৯×৯ নাম্বার পাজল • অফলাইন")
+  val game=SudokuGameView(this)
+  p.addView(game,LinearLayout.LayoutParams(-1,0,1f))
+  action(p,"↻  NEW GAME / RESET"){game.resetGame()}
+  label(p,"ঘর নির্বাচন করে নিচের ১–৯ থেকে সঠিক সংখ্যা বসাও। ভুল সংখ্যা দিলে ভুলের সংখ্যা বাড়বে।",11,MUTED)
   back(p)
  }
  private fun tapRush(){
