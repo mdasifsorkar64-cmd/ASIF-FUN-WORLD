@@ -37,7 +37,8 @@ class ArcadeMiniGameView(context: Context, private val mode: Int, private val ga
     private var lastY = 0f
     private var dragging = false
     private var jumpUntil = 0
-    private var towerCount = 0\n    private var pinballLaunched = false
+    private var towerCount = 0
+    private var pinballLaunched = false
     private var lane = 1
     private var fishBite = false
     private var fishTimer = 0
